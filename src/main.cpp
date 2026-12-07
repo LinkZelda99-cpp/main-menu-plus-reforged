@@ -34,6 +34,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 	bool init() override {
 		if (!MenuLayer::init()) return false;
 
+		menusAreHidden = false;
+
 		// Resolve runtime state only after the game has initialized the menu.
 		winSize = CCDirector::sharedDirector()->getWinSize();
 		speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
@@ -136,42 +138,42 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateGames::animate(this, winSize, speed, slideType, reDashSupport, moreGamesBtn, false, startPos);
 
 			if (!infoBtn) {
-        		auto modInfoBtn = CCMenuItemSpriteExtra::create(
+				auto modInfoBtn = CCMenuItemSpriteExtra::create(
 					CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png"),
-	        		this,
-	        		menu_selector(AnimMenuLayer::modInfoBtnClicked)
-	    		);
+					this,
+					menu_selector(AnimMenuLayer::modInfoBtnClicked)
+				);
 
-	    		modInfoBtn->setID("info-button"_spr);
+				if (modInfoBtn) {
+					modInfoBtn->setID("info-button"_spr);
+					if (btnRepos && !reDashSupport && bottomMenu) {
+						bottomMenu->addChild(modInfoBtn);
+					} else if (leftSideMenu) {
+						leftSideMenu->addChild(modInfoBtn);
+					}
 
-	    		if (btnRepos && !reDashSupport) {
-	    			bottomMenu->addChild(modInfoBtn);
-	    		}
-	    		else {
-	    			leftSideMenu->addChild(modInfoBtn);
-	    		}
+					auto modInfoBtnText = CCLabelBMFont::create("?", "bigFont.fnt");
+					if (modInfoBtnText) {
+						modInfoBtnText->setID("btn-text"_spr);
+						modInfoBtn->addChild(modInfoBtnText);
+						modInfoBtnText->setPosition({23.875, 25.500});
+					}
+				}
+			}
 
-	    		auto modInfoBtnText = CCLabelBMFont::create("?", "bigFont.fnt");
-
-	    		modInfoBtnText->setID("btn-text"_spr);
-
-	    		modInfoBtn->addChild(modInfoBtnText);
-
-	    		modInfoBtnText->setPosition({23.875, 25.500});
-    		}
 			auto modSettingsBtn = CCMenuItemSpriteExtra::create(
 				CCSprite::createWithSpriteFrameName("accountBtn_settings_001.png"),
 				this,
 				menu_selector(AnimMenuLayer::modSettingsBtnClicked)
 			);
 
-			modSettingsBtn->setID("settings-button"_spr);
-
-			if (btnRepos && !reDashSupport) {
-				bottomMenu->addChild(modSettingsBtn);
-			}
-			else {
-				leftSideMenu->addChild(modSettingsBtn);
+			if (modSettingsBtn) {
+				modSettingsBtn->setID("settings-button"_spr);
+				if (btnRepos && !reDashSupport && bottomMenu) {
+					bottomMenu->addChild(modSettingsBtn);
+				} else if (leftSideMenu) {
+					leftSideMenu->addChild(modSettingsBtn);
+				}
 			}
 
 			if (leftSideMenu) leftSideMenu->updateLayout();

@@ -96,7 +96,9 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		winSize = CCDirector::sharedDirector()->getWinSize();
 		speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
 		slideType = Mod::get()->getSettingValue<std::string>("slide-type");
-		btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
+		// The side-menu layout is now the standard layout; ignore the old
+		// horizontal-row setting so saved configurations cannot disable it.
+		btnRepos = false;
 		profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
 		infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
 		linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");

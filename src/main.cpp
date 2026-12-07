@@ -251,7 +251,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 
 			geode::log::info("OMM: {}", reDashSupport);
-		}
 		return true;
 
 	}

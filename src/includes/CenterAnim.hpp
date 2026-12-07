@@ -49,7 +49,7 @@ protected:
 
         CCActionInterval* action = CCEaseBackIn::create(move);
 
-        mainMenu->runAction(action);
+        runMMPAnimation(mainMenu, action);
 
         return true;
     }

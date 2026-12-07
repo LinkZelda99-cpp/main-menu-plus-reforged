@@ -1,4 +1,4 @@
-name: Build Geode Mod
+name: Build Geode Mod (GD 2.2091 / Geode 6.1.0)
 
 on:
   workflow_dispatch:

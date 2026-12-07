@@ -12,7 +12,7 @@ The goal is to coexist with mods that add buttons or UI to the main menu, not ju
 - MMP retains the original `side-menu` node and ID, adding its scroll panel as a child. Third-party children of `side-menu` are not reparented.
 - When the social-menu option is off, MMP hides only the six known vanilla social buttons. Other mods' children in `social-media-menu` remain visible.
 - MMP-owned nodes use namespaced IDs.
-- MMP performs a deferred layout pass so buttons added by later `MenuLayer` hooks are included.
+- MMP requests last priority for `MenuLayer::init`, so other mods can add their buttons before the menu is moved; it also performs a deferred layout pass for late additions.
 - MMP replaces only its own tagged animation actions, rather than calling `stopAllActions` on shared game nodes.
 - ReDash is detected separately because it also modifies the main menu; MMP avoids applying its normal side-panel layout in that case.
 

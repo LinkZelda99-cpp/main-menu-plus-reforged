@@ -125,9 +125,8 @@ public:
             scroll->enableScrollClipping(true);
             scroll->setCancelTouchLimit(10.f);
             scroll->setStealingTouches(true);
-            // Keep the scroll view on MenuLayer itself. Geode's side-menu is a
-            // shared CCMenu with a ColumnLayout; putting the scroll view inside it
-            // lets that layout reposition the panel when arrows/buttons are added.
+            // Keep the scroll view on MenuLayer itself. The shared side-menu is
+            // an extension point and must not reposition this panel through its layout.
             parent->addChild(scroll, 1);
 
         }
@@ -315,8 +314,6 @@ public:
             runMMPAnimation(background, CCEaseBackIn::create(bgMove));
         }
 
-        if (auto controls = parent->getChildByID("main-menu-plus-scroll-controls")) {
-            controls->setVisible(false);
-        }
+        // The main hide/show handler manages the control menu's visibility.
     }
 };

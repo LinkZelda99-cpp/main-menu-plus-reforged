@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/modify/MenuLayer.hpp>
+#include <Geode/modify/IDManager.hpp>
 #include "includes/TitleAnim.hpp"
 #include "includes/CenterAnim.hpp"
 #include "includes/BottomAnim.hpp"
@@ -40,6 +41,16 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 	bool init() override {
 		if (!MenuLayer::init()) return false;
+
+		// Ensure Geode 6's built-in MenuLayer IDs exist before looking them up.
+		// This is safe if Geode's own ID hook has already provided them.
+		bool nodeIDsProvided = NodeIDs::provideFor(this);
+		log::info(
+			"MMP Reforged: MenuLayer IDs provided={}, bottom-menu={}, side-menu={}",
+			nodeIDsProvided,
+			getChildByID("bottom-menu") != nullptr,
+			getChildByID("side-menu") != nullptr
+		);
 
 		setActiveMenuLayer(nullptr);
 		bottomMenu = nullptr;

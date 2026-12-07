@@ -68,9 +68,11 @@ protected:
 
         moreGames->runAction(action);
     
-        auto moreGamesBtn = static_cast<CCMenuItemSpriteExtra*>(moreGames->getChildByID("more-games-button"));
-        moreGamesBtn->setScale(0.7f);
-        moreGamesBtn->m_baseScale = 0.7f;
+        auto moreGamesBtn = moreGames->getChildByID("more-games-button");
+        if (auto button = typeinfo_cast<CCMenuItemSpriteExtra*>(moreGamesBtn)) {
+            button->setScale(0.7f);
+            button->m_baseScale = 0.7f;
+        }
 
         return true;
     }

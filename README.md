@@ -18,12 +18,11 @@ It keeps the original menu-animation idea and focuses on making the implementati
 ## Compatibility approach
 
 - Targets Geode v6.1.0 and Geometry Dash 2.2091.
-- Hosts a clipped, scrollable panel inside Geode's existing `side-menu` node and moves the original `bottom-menu` object into its scroll content, keeping its button children together.
-- Includes buttons added to the bottom menu by other mods, not just the four vanilla buttons.
-- Uses Geode's `ScrollLayer` for touch/drag scrolling and optional mouse-wheel scrolling, with clickable on-screen arrows and configurable Up/Down keybinds.
-- Supports configurable Up/Down keybinds, icon scale, spacing, viewport size, horizontal fallback, and an optional background.
-- Retains Geode's original `side-menu` node and ID; the MMP scroll panel is an added child rather than a replacement.
-- Runs its `MenuLayer::init` hook at last priority so other mods can add their menu buttons before the layout is changed.
+- Restores the original PageMenu-based side-menu architecture rather than replacing it with a separate ScrollLayer.
+- Moves all direct bottom-menu children—including buttons contributed by other mods before MMP's last-priority initialization hook—into the existing Geometry Dash side menu.
+- Keeps the original bottom-menu node and ID attached to MenuLayer.
+- Uses the original `raydeeux.pages_api` dependency for paging.
+- Retains the original ReDash and bottom-button reposition fallback behavior.
 - Uses namespaced IDs and MMP-only animation tags.
 - Treats optional game menus and buttons as optional instead of assuming they exist.
 
@@ -33,7 +32,7 @@ The main-menu/UI combinations that deserve first-priority testing are QOLMod, Ec
 
 **Important:** this is a compatibility target list, not a claim that every combination has been runtime-tested. Builds and in-game tests are still required before calling the port stable.
 
-See [COMPATIBILITY.md](COMPATIBILITY.md) for the priority mod list and the runtime regression checklist.
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the priority mod list and runtime regression checklist. The restored Pages API dependency and the 2.2091 layout still require a successful build and in-game validation.
 
 ## Build
 

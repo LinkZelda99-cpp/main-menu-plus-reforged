@@ -56,14 +56,14 @@ static void setExtraMenuVisibility(CCNode* parent, bool visible) {
             if (!node->getUserObject("mmp-original-visibility")) {
                 node->setUserObject(
                     "mmp-original-visibility",
-                    CCInteger::create(node->isVisible() ? 1 : 0)
+                    CCFloat::create(node->isVisible() ? 1.f : 0.f)
                 );
             }
             node->setVisible(false);
-        } else if (auto original = typeinfo_cast<CCInteger*>(
+        } else if (auto original = typeinfo_cast<CCFloat*>(
             node->getUserObject("mmp-original-visibility")
         )) {
-            node->setVisible(original->getValue() != 0);
+            node->setVisible(original->getValue() > 0.5f);
         }
     }
 }

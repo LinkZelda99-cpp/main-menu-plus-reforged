@@ -30,6 +30,12 @@ float rightX = 0.f;
 float rightY = 0.f;
 
 class $modify(AnimMenuLayer, MenuLayer) {
+	static void onModify(auto& self) {
+		if (!self.setHookPriority("MenuLayer::init", Priority::Last)) {
+			log::warn("Could not set Main Menu Plus Reforged's MenuLayer hook to last priority");
+		}
+	}
+
 	bool init() override {
 		if (!MenuLayer::init()) return false;
 

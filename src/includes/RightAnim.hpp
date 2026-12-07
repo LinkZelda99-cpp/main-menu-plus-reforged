@@ -54,7 +54,7 @@ protected:
 
         CCActionInterval* action = CCEaseBackIn::create(move);
 
-        rightSideMenu->runAction(action);
+        runMMPAnimation(rightSideMenu, action);
 
         return true;
     }

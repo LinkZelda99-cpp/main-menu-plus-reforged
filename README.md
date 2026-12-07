@@ -23,6 +23,7 @@ It keeps the original menu-animation idea and focuses on making the implementati
 - Uses Geode's `ScrollLayer` for touch/drag scrolling and optional mouse-wheel scrolling, with clickable on-screen arrows and configurable Up/Down keybinds.
 - Supports configurable Up/Down keybinds, icon scale, spacing, viewport size, horizontal fallback, and an optional background.
 - Retains Geode's original `side-menu` node and ID; the MMP scroll panel is an added child rather than a replacement.
+- Runs its `MenuLayer::init` hook at last priority so other mods can add their menu buttons before the layout is changed.
 - Uses namespaced IDs and MMP-only animation tags.
 - Treats optional game menus and buttons as optional instead of assuming they exist.
 

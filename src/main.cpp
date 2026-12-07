@@ -137,11 +137,11 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				auto weakLayer = WeakRef(this);
 				listenForKeybindSettingPresses("scroll-up-keybind", [weakLayer](Keybind const&, bool down, bool repeat, double) {
 					if (!down || repeat || !Mod::get()->getSettingValue<bool>("scroll-with-arrow-keys")) return;
-					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, -70.f);
+					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, -static_cast<float>(Mod::get()->getSettingValue<int64_t>("scroll-step")));
 				});
 				listenForKeybindSettingPresses("scroll-down-keybind", [weakLayer](Keybind const&, bool down, bool repeat, double) {
 					if (!down || repeat || !Mod::get()->getSettingValue<bool>("scroll-with-arrow-keys")) return;
-					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, 70.f);
+					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, static_cast<float>(Mod::get()->getSettingValue<int64_t>("scroll-step")));
 				});
 			}
 

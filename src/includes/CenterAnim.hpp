@@ -1,5 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 
@@ -30,7 +31,7 @@ protected:
             action = CCEaseBackOut::create(move);
         }
 
-        mainMenu->runAction(action);
+        runMMPAnimation(mainMenu, action);
 
         return true;
     }

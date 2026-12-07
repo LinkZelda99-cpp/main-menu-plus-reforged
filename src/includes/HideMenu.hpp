@@ -9,12 +9,10 @@ protected:
         if (!CCMenu::init()) return false;
         if (reDashSupport) return false;
 
-        this->setLayout(RowLayout::create());
         this->setZOrder(99);
-        this->setContentSize({33.0f, 18.5f});
+        this->setContentSize({44.f, 44.f});
         this->setID("hide-menu"_spr);
-        this->setPosition({winSize.width / 2, winSize.height - 15.f});
-        this->updateLayout();
+        this->setPosition({winSize.width / 2, winSize.height - 30.f});
 
         return true;
     }

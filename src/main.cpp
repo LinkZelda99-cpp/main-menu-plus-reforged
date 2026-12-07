@@ -67,12 +67,14 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 		auto links = getChildByID("social-media-menu");
 
-
-
-		if (!linksMenu) {
-			if (links) {
-				links->setPosition({-1000, 1000});
-				links->setVisible(false);
+		if (!linksMenu && links) {
+			// Hide only vanilla social buttons. Leave third-party children visible.
+			constexpr const char* socialButtonIDs[] = {
+				"robtop-logo-button", "facebook-button", "twitter-button",
+				"youtube-button", "twitch-button", "discord-button"
+			};
+			for (auto id : socialButtonIDs) {
+				if (auto button = links->getChildByID(id)) button->setVisible(false);
 			}
 		}
 

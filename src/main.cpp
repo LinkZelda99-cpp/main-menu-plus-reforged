@@ -52,6 +52,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		sideConfig.leftOffset = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-menu-left-offset"));
 		sideConfig.mouseWheel = Mod::get()->getSettingValue<bool>("scroll-mouse-wheel");
 		sideConfig.background = Mod::get()->getSettingValue<bool>("side-menu-background");
+		sideConfig.showArrows = Mod::get()->getSettingValue<bool>("show-scroll-arrows");
 		sideConfig.backgroundOpacity = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-menu-background-opacity"));
 
 		reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
@@ -129,6 +130,20 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 			auto leftSideMenu = AnimateSide::animate(this, bottomMenu, winSize, speed, slideType, btnRepos, reDashSupport, sideConfig, false);
 			sideLayoutActive = leftSideMenu != nullptr;
+
+			if (sideLayoutActive) {
+				AnimateSide::updateArrowButtons(
+					this,
+					this,
+					menu_selector(AnimMenuLayer::scrollUpClicked),
+					menu_selector(AnimMenuLayer::scrollDownClicked),
+					sideConfig,
+					winSize,
+					speed,
+					slideType,
+					false
+				);
+			}
 			if (!leftSideMenu && reDashSupport) {
 				leftSideMenu = typeinfo_cast<CCMenu*>(getChildByID("side-menu"));
 			}
@@ -252,6 +267,14 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		)->show();
 	}
 
+	void scrollUpClicked(CCObject*) {
+		AnimateSide::scrollBy(this, -static_cast<float>(Mod::get()->getSettingValue<int64_t>("scroll-step")));
+	}
+
+	void scrollDownClicked(CCObject*) {
+		AnimateSide::scrollBy(this, static_cast<float>(Mod::get()->getSettingValue<int64_t>("scroll-step")));
+	}
+
 	void modSettingsBtnClicked(CCObject* sender) {
 		openSettingsPopup(Mod::get(), false);
 		log::info("Opened Settings");
@@ -277,6 +300,17 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 			if (sideLayoutActive) {
 				AnimateSide::animate(this, bottomMenu, winSize, speed, slideType, btnRepos, reDashSupport, sideConfig, true);
+				AnimateSide::updateArrowButtons(
+					this,
+					this,
+					menu_selector(AnimMenuLayer::scrollUpClicked),
+					menu_selector(AnimMenuLayer::scrollDownClicked),
+					sideConfig,
+					winSize,
+					speed,
+					slideType,
+					true
+				);
 			} else if (btnRepos && !reDashSupport) {
 				AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, true);
 			}

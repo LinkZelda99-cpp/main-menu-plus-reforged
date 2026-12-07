@@ -21,7 +21,7 @@ It keeps the original menu-animation idea and focuses on making the implementati
 - Restores the original PageMenu-based side-menu architecture rather than replacing it with a separate ScrollLayer.
 - Moves all direct bottom-menu children—including buttons contributed by other mods before MMP's last-priority initialization hook—into the existing Geometry Dash side menu.
 - Keeps the original bottom-menu node and ID attached to MenuLayer.
-- Uses the original `raydeeux.pages_api` dependency for paging.
+- Uses Pages API Continued v1.4.17, whose metadata targets Geometry Dash 2.2091, for the original paging behavior.
 - Retains the original ReDash and bottom-button reposition fallback behavior.
 - Uses namespaced IDs and MMP-only animation tags.
 - Treats optional game menus and buttons as optional instead of assuming they exist.

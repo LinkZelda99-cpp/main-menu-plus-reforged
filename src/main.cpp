@@ -45,12 +45,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		// Ensure Geode 6's built-in MenuLayer IDs exist before looking them up.
 		// This is safe if Geode's own ID hook has already provided them.
 		bool nodeIDsProvided = NodeIDs::provideFor(this);
-		log::info(
-			"MMP Reforged: MenuLayer IDs provided={}, bottom-menu={}, side-menu={}",
-			nodeIDsProvided,
-			getChildByID("bottom-menu") != nullptr,
-			getChildByID("side-menu") != nullptr
-		);
+
 
 		setActiveMenuLayer(nullptr);
 		bottomMenu = nullptr;
@@ -86,6 +81,16 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		} // To prevent whatever happens with these 2 combined
 
 		bool enable = Mod::get()->getSettingValue<bool>("enable-mod");
+
+		log::info(
+			"MMP Reforged: IDs provided={}, bottom-menu={}, side-menu={}, enabled={}, horizontal={}, ReDash={}",
+			nodeIDsProvided,
+			getChildByID("bottom-menu") != nullptr,
+			getChildByID("side-menu") != nullptr,
+			enable,
+			btnRepos,
+			reDashSupport
+		);
 
 		// Needed for the mod to work even if its disabled with the toggle
 		float profileY = 45.0f;

@@ -1,3 +1,9 @@
+# 1.10.0
+- Moved the full bottom-menu into a dedicated scrollable side panel while retaining the original menu object and its button children.
+- Added mouse-wheel scrolling, configurable Up/Down keybinds, and drag scrolling.
+- Added customization for panel width/height/position, button scale/spacing, and optional background opacity.
+- Kept the horizontal bottom-menu layout as an optional fallback.
+
 # 1.9.1
 - Ported metadata to Geode 6.1.0 and Geometry Dash 2.2091.
 - Removed the Pages API dependency and stopped treating Geode's shared side-menu as a PageMenu.

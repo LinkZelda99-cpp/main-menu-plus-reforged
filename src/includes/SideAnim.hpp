@@ -1,53 +1,79 @@
 #pragma once
 #include <Geode/Geode.hpp>
-#include <Geode/utils/cocos.hpp>
-#include <raydeeux.pages_api/PageMenu.h>
 
 using namespace geode::prelude;
 
-class AnimateSide : public CCNode {
-protected:
-    bool init(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport, bool isFromHide) {
-        if (!CCNode::init()) return false;
+class AnimateSide {
+    static CCMenu* getOrCreateMenu(CCNode* parent, CCNode* bottomMenu) {
+        if (!parent || !bottomMenu) return nullptr;
 
-        if (reDashSupport || btnRepos) return false;
+        // Keep Geode's own side-menu untouched: it is an extension point for other mods.
+        if (auto existing = parent->getChildByID("animated-side-menu"_spr)) {
+            return static_cast<CCMenu*>(existing);
+        }
+
+        auto sideMenu = CCMenu::create();
+        if (!sideMenu) return nullptr;
+
+        sideMenu->setID("animated-side-menu"_spr);
+        sideMenu->setContentSize({39.124f, 212.f});
+        sideMenu->setLayout(ColumnLayout::create()->setGap(10.f));
+
+        // Move only known vanilla buttons. Anything another mod added to bottom-menu
+        // stays there, and buttons added to Geode's side-menu are never touched.
+        constexpr const char* vanillaButtonIDs[] = {
+            "achievements-button",
+            "settings-button",
+            "stats-button",
+            "newgrounds-button"
+        };
+
+        for (auto id : vanillaButtonIDs) {
+            if (auto button = bottomMenu->getChildByID(id)) {
+                Ref<CCNode> retainedButton = button;
+                button->removeFromParent();
+                sideMenu->addChild(retainedButton);
+            }
+        }
+
+        if (sideMenu->getChildrenCount() == 0) {
+            return nullptr;
+        }
+
+        sideMenu->setPosition({-99.f, 160.f});
+        parent->addChild(sideMenu, bottomMenu->getZOrder() + 1);
+
+        // Re-layout the remaining children without changing their parent or identity.
+        bottomMenu->updateLayout();
+        sideMenu->updateLayout();
+        return sideMenu;
+    }
+
+public:
+    static CCMenu* animate(
+        CCNode* parent,
+        const CCSize& winSize,
+        int64_t speed,
+        const std::string& slideType,
+        bool btnRepos,
+        bool reDashSupport,
+        bool isFromHide
+    ) {
+        if (!parent || btnRepos || reDashSupport) return nullptr;
 
         auto bottomMenu = parent->getChildByID("bottom-menu");
-        auto leftSideMenu = parent->getChildByID("side-menu");
-        if (!leftSideMenu || !bottomMenu) return false;
+        if (!bottomMenu) return nullptr;
 
-        auto children = bottomMenu->getChildrenExt();
-        for (int i = children.size() - 1; i >= 0; i--) {
-            Ref child = children[i];
-            child->removeFromParent();
-            leftSideMenu->addChild(child);
-        }
-    
-        float spacing = 10.0f;
-        auto childrenCount = leftSideMenu->getChildrenCount();
-        float totalHeight = 0.0f;
+        auto sideMenu = getOrCreateMenu(parent, bottomMenu);
+        if (!sideMenu) return nullptr;
 
-        for (auto child : leftSideMenu->getChildrenExt()) {
-            totalHeight += child->getContentSize().height * child->getScaleY();
-        }   
-        totalHeight += spacing * (childrenCount - 1);
-
-        float speedDiff = 0.f;
-
-        float startX = -99.0f;
-        float targetX = 25.0f;
-        auto yPos = 160.0f;
-
-        if (!isFromHide) {
-            speedDiff = 0.5f;
-        }
-
-        leftSideMenu->setPosition({startX, yPos});
-
-        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{targetX, yPos});
+        float speedDiff = isFromHide ? 0.f : 0.5f;
+        auto move = CCMoveTo::create(
+            speed + speedDiff,
+            CCPoint{25.f, sideMenu->getPositionY()}
+        );
 
         CCActionInterval* action = nullptr;
-
         if (slideType == "Exponential Out") {
             action = CCEaseExponentialOut::create(move);
         }
@@ -58,74 +84,31 @@ protected:
             action = CCEaseBackOut::create(move);
         }
 
-        leftSideMenu->runAction(action);
-
-        return true;
-    }
-    bool other(CCNode* parent, bool reDashSupport) {
-        if (!CCNode::init()) return false;
-        if (reDashSupport) return false;
-
-        auto leftSideMenu = parent->getChildByID("side-menu");
-        if (!leftSideMenu) return false;
-
-        static_cast<PageMenu*>(leftSideMenu)->setPaged(4, VERTICAL, 250);
-        leftSideMenu->setContentSize({39.124, 212});
-
-        return true;
-    }
-    bool moveAway(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool reDashSupport, bool btnRepos) {
-        if (!CCNode::init()) return false;
-
-        if (reDashSupport || btnRepos) return false;
-
-        auto leftSideMenu = parent->getChildByID("side-menu");
-        if (!leftSideMenu) return false;
-
-        float targetX = -100.f;
-        auto yPos = 160.0f;
-
-        auto move = CCMoveTo::create(speed, CCPoint{targetX, yPos});
-
-        CCActionInterval* action = CCEaseBackIn::create(move);
-
-        leftSideMenu->runAction(action);
-
-        return true;
+        sideMenu->stopActionByTag(0x4D4D50);
+        action->setTag(0x4D4D50);
+        sideMenu->runAction(action);
+        return sideMenu;
     }
 
-public:
-    static AnimateSide *animate(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport, bool isFromHide) {
-        auto ret = new AnimateSide();
-        if (ret->init(parent, winSize, speed, slideType, btnRepos, reDashSupport, isFromHide)) {
-            ret->autorelease();
-            return ret;
-        }
+    static void hide(
+        CCNode* parent,
+        int64_t speed,
+        bool btnRepos,
+        bool reDashSupport
+    ) {
+        if (!parent || btnRepos || reDashSupport) return;
 
-        delete ret;
-        return nullptr;
-    }
+        auto sideMenu = parent->getChildByID("animated-side-menu"_spr);
+        if (!sideMenu) return;
 
-    static AnimateSide *doMisc(CCNode* parent, bool reDashSupport) {
-        auto ret = new AnimateSide();
-        if (ret->other(parent, reDashSupport)) {
-            ret->autorelease();
-            return ret;
-        }
+        auto move = CCMoveTo::create(
+            speed,
+            CCPoint{-100.f, sideMenu->getPositionY()}
+        );
+        auto action = CCEaseBackIn::create(move);
 
-        delete ret;
-        return nullptr;
-    }
-
-    static AnimateSide *hide(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport) {
-        auto ret = new AnimateSide();
-        if (ret->moveAway(parent, winSize, speed, slideType, reDashSupport, btnRepos)) {
-            ret->autorelease();
-            return ret;
-        }
-
-        delete ret;
-
-        return nullptr;
+        sideMenu->stopActionByTag(0x4D4D50);
+        action->setTag(0x4D4D50);
+        sideMenu->runAction(action);
     }
 };

@@ -101,17 +101,13 @@ public:
 
         auto scroll = getScrollLayer(parent);
         if (!scroll) {
-            // Use Geode's actual side-menu node as the host, retaining its ID so
-            // other mods can still find the extension point.
-            sideMenu->setLayout(nullptr);
-            sideMenu->setContentSize({width, height});
-            sideMenu->setPosition({x + width / 2.f, y + height / 2.f});
-
+            // Host the panel under Geode's real side-menu node without replacing,
+            // resizing, or reparenting that shared extension point.
             scroll = geode::ScrollLayer::create({width, height}, config.mouseWheel, true);
             if (!scroll) return nullptr;
 
             scroll->setID("main-menu-plus-scroll-layer"_spr);
-            scroll->setPosition({0.f, 0.f});
+            scroll->setPosition(sideMenu->convertToNodeSpace({x, y}));
             scroll->setZOrder(-1);
             scroll->enableTouchClipping(true);
             scroll->enableScrollClipping(true);
@@ -128,11 +124,10 @@ public:
             bottomMenu->setID("bottom-menu");
         }
 
-        sideMenu->setContentSize({width, height});
-        sideMenu->setPosition({x + width / 2.f, y + height / 2.f});
+        auto panelPosition = sideMenu->convertToNodeSpace({x, y});
         scroll->setContentSize({width, height});
         scroll->enableScrollWheel(config.mouseWheel);
-        scroll->setPosition({0.f, 0.f});
+        scroll->setPosition(panelPosition);
 
         auto background = sideMenu->getChildByID("main-menu-plus-side-background");
         if (config.background) {
@@ -141,12 +136,12 @@ public:
                 if (panel) {
                     panel->setID("main-menu-plus-side-background"_spr);
                     panel->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
-                    panel->setPosition({0.f, 0.f});
+                    panel->setPosition(panelPosition);
                     sideMenu->addChild(panel, -2);
                 }
             } else {
                 background->setContentSize({width, height});
-                background->setPosition({0.f, 0.f});
+                background->setPosition(panelPosition);
                 background->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
             }
         } else if (background) {
@@ -157,16 +152,21 @@ public:
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         if (!isFromHide) {
-            sideMenu->setPosition({-width / 2.f - 20.f, y + height / 2.f});
+            scroll->setPosition({panelPosition.x - width - 20.f, panelPosition.y});
+            if (background) background->setPosition({panelPosition.x - width - 20.f, panelPosition.y});
         }
 
-        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{x + width / 2.f, y + height / 2.f});
+        auto move = CCMoveTo::create(speed + speedDiff, panelPosition);
         CCActionInterval* action = nullptr;
         if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
         else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
         else action = CCEaseBackOut::create(move);
 
-        runMMPAnimation(sideMenu, action);
+        runMMPAnimation(scroll, action);
+        if (config.background && background) {
+            auto bgMove = CCMoveTo::create(speed + speedDiff, panelPosition);
+            runMMPAnimation(background, bgMove);
+        }
         return bottomMenu;
     }
 
@@ -181,10 +181,16 @@ public:
         auto scroll = getScrollLayer(parent);
         if (!sideMenu || !scroll) return;
 
-        auto move = CCMoveTo::create(
-            speed,
-            CCPoint{-scroll->getContentSize().width / 2.f - 20.f, sideMenu->getPositionY()}
-        );
-        runMMPAnimation(sideMenu, CCEaseBackIn::create(move));
+        auto hiddenPosition = CCPoint{
+            scroll->getPositionX() - scroll->getContentSize().width - 20.f,
+            scroll->getPositionY()
+        };
+        auto move = CCMoveTo::create(speed, hiddenPosition);
+        runMMPAnimation(scroll, CCEaseBackIn::create(move));
+
+        if (auto background = sideMenu->getChildByID("main-menu-plus-side-background")) {
+            auto bgMove = CCMoveTo::create(speed, hiddenPosition);
+            runMMPAnimation(background, CCEaseBackIn::create(bgMove));
+        }
     }
 };

@@ -10,11 +10,18 @@ public:
     struct Config {
         float viewportWidth = 76.f;
         float viewportHeight = 300.f;
-        float iconScale = 0.9f;
+        float iconScale = 1.f;
         float spacing = 8.f;
+        float leftOffset = 10.f;
+        float backgroundOpacity = 100.f;
         bool mouseWheel = true;
-        bool showArrows = true;
+        bool background = false;
     };
+
+    static geode::ScrollLayer* getScrollLayer(CCNode* parent) {
+        if (!parent) return nullptr;
+        return typeinfo_cast<geode::ScrollLayer*>(parent->getChildByID("main-menu-plus-scroll-layer"));
+    }
 
     static float getContentHeight(CCMenu* menu, float spacing) {
         if (!menu) return 50.f;
@@ -23,7 +30,7 @@ public:
         size_t count = 0;
         for (auto child : menu->getChildrenExt()) {
             if (!child->isVisible()) continue;
-            height += child->getContentSize().height * child->getScaleY();
+            height += child->getScaledContentSize().height;
             ++count;
         }
 
@@ -33,24 +40,41 @@ public:
 
     static void applyIconScale(CCMenu* menu, float scale) {
         if (!menu) return;
+
         for (auto child : menu->getChildrenExt()) {
-            if (child->getUserObject("main-menu-plus-original-scale")) {
-                auto original = typeinfo_cast<CCFloat*>(child->getUserObject("main-menu-plus-original-scale"));
-                if (original) child->setScale(original->getValue() * scale);
-            } else {
-                child->setUserObject("main-menu-plus-original-scale", CCFloat::create(child->getScale()));
-                child->setScale(child->getScale() * scale);
+            auto original = typeinfo_cast<CCFloat*>(child->getUserObject("main-menu-plus-original-scale"));
+            if (!original) {
+                original = CCFloat::create(child->getScale());
+                child->setUserObject("main-menu-plus-original-scale", original);
             }
+            child->setScale(original->getValue() * scale);
         }
     }
 
-    static CCScrollLayerExt* getScrollLayer(CCNode* parent) {
-        if (!parent) return nullptr;
-        return typeinfo_cast<CCScrollLayerExt*>(parent->getChildByID("main-menu-plus-scroll-layer"));
+    static void updateLayout(
+        CCMenu* bottomMenu,
+        geode::ScrollLayer* scroll,
+        const Config& config
+    ) {
+        if (!bottomMenu || !scroll) return;
+
+        applyIconScale(bottomMenu, config.iconScale);
+        bottomMenu->setLayout(ColumnLayout::create()->setGap(config.spacing));
+        bottomMenu->setContentSize({
+            config.viewportWidth,
+            getContentHeight(bottomMenu, config.spacing)
+        });
+        bottomMenu->updateLayout();
+
+        float contentHeight = std::max(config.viewportHeight, bottomMenu->getContentSize().height);
+        scroll->m_contentLayer->setContentSize({config.viewportWidth, contentHeight});
+        bottomMenu->setPosition({config.viewportWidth / 2.f, contentHeight / 2.f});
+        scroll->m_contentLayer->updateLayout();
     }
 
     static CCMenu* animate(
         CCNode* parent,
+        CCMenu* bottomMenu,
         const CCSize& winSize,
         int64_t speed,
         const std::string& slideType,
@@ -59,19 +83,16 @@ public:
         const Config& config,
         bool isFromHide
     ) {
-        if (!parent || horizontalLayout || reDashSupport) return nullptr;
+        if (!parent || !bottomMenu || horizontalLayout || reDashSupport) return nullptr;
 
-        auto bottomMenu = typeinfo_cast<CCMenu*>(parent->getChildByID("bottom-menu"));
-        if (!bottomMenu) return nullptr;
+        float width = std::clamp(config.viewportWidth, 56.f, 130.f);
+        float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
+        float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
+        float y = (winSize.height - height) / 2.f;
 
         auto scroll = getScrollLayer(parent);
         if (!scroll) {
-            float width = std::clamp(config.viewportWidth, 60.f, 120.f);
-            float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 100.f));
-            float x = 8.f;
-            float y = (winSize.height - height) / 2.f;
-
-            scroll = geode::ScrollLayer::create(CCSize{width, height}, config.mouseWheel, true);
+            scroll = geode::ScrollLayer::create({width, height}, config.mouseWheel, true);
             if (!scroll) return nullptr;
 
             scroll->setID("main-menu-plus-scroll-layer"_spr);
@@ -83,40 +104,46 @@ public:
             parent->addChild(scroll, 20);
 
             // Keep the original bottom-menu object and its children intact.
-            // Only its parent changes; mods can continue adding children to it.
-            auto oldWorldPosition = bottomMenu->getParent()->convertToWorldSpace(bottomMenu->getPosition());
+            // This preserves the menu ID and lets other mods continue adding buttons to it.
             bottomMenu->retain();
             bottomMenu->removeFromParentAndCleanup(false);
             scroll->m_contentLayer->addChild(bottomMenu);
             bottomMenu->release();
-
-            bottomMenu->setPosition({width / 2.f, 0.f});
-            bottomMenu->setAnchorPoint({0.5f, 0.f});
+            bottomMenu->setAnchorPoint({0.5f, 0.5f});
             bottomMenu->setID("bottom-menu");
-            bottomMenu->setZOrder(0);
         }
 
+        scroll->setContentSize({width, height});
         scroll->enableScrollWheel(config.mouseWheel);
+        scroll->setPosition({x, y});
 
-        applyIconScale(bottomMenu, config.iconScale);
-        bottomMenu->setLayout(ColumnLayout::create()->setGap(config.spacing));
-        bottomMenu->setContentSize({config.viewportWidth, getContentHeight(bottomMenu, config.spacing)});
-        bottomMenu->updateLayout();
+        auto background = parent->getChildByID("main-menu-plus-side-background");
+        if (config.background) {
+            if (!background) {
+                auto panel = CCLayerColor::create({0, 0, 0, 180}, width, height);
+                if (panel) {
+                    panel->setID("main-menu-plus-side-background"_spr);
+                    panel->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
+                    panel->setPosition({x, y});
+                    parent->addChild(panel, 19);
+                }
+            } else {
+                background->setContentSize({width, height});
+                background->setPosition({x, y});
+                background->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
+            }
+        } else if (background) {
+            background->removeFromParentAndCleanup(true);
+        }
 
-        auto contentHeight = std::max(config.viewportHeight, bottomMenu->getContentSize().height);
-        scroll->m_contentLayer->setContentSize({config.viewportWidth, contentHeight});
-        bottomMenu->setPosition({config.viewportWidth / 2.f, 0.f});
-        scroll->m_contentLayer->updateLayout();
+        updateLayout(bottomMenu, scroll, config);
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         if (!isFromHide) {
-            scroll->setPosition({-config.viewportWidth - 20.f, (winSize.height - config.viewportHeight) / 2.f});
+            scroll->setPosition({-width - 20.f, y});
         }
 
-        auto move = CCMoveTo::create(
-            speed + speedDiff,
-            CCPoint{8.f, (winSize.height - config.viewportHeight) / 2.f}
-        );
+        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{x, y});
         CCActionInterval* action = nullptr;
         if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
         else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
@@ -126,26 +153,20 @@ public:
         return bottomMenu;
     }
 
-    static void updateLayout(CCNode* parent, const Config& config) {
-        if (!parent) return;
-        auto bottomMenu = typeinfo_cast<CCMenu*>(parent->getChildByID("bottom-menu"));
+    static void scrollBy(CCNode* parent, float amount) {
         auto scroll = getScrollLayer(parent);
-        if (!bottomMenu || !scroll) return;
-
-        applyIconScale(bottomMenu, config.iconScale);
-        bottomMenu->setLayout(ColumnLayout::create()->setGap(config.spacing));
-        bottomMenu->setContentSize({config.viewportWidth, getContentHeight(bottomMenu, config.spacing)});
-        bottomMenu->updateLayout();
-
-        auto contentHeight = std::max(config.viewportHeight, bottomMenu->getContentSize().height);
-        scroll->m_contentLayer->setContentSize({config.viewportWidth, contentHeight});
-        scroll->updateLayout();
+        if (!scroll) return;
+        scroll->scrollToFromTop(std::max(0.f, scroll->getScrollFromTop() + amount));
     }
 
     static void hide(CCNode* parent, int64_t speed) {
         auto scroll = getScrollLayer(parent);
         if (!scroll) return;
-        auto move = CCMoveTo::create(speed, CCPoint{-scroll->getContentSize().width - 20.f, scroll->getPositionY()});
+
+        auto move = CCMoveTo::create(
+            speed,
+            CCPoint{-scroll->getContentSize().width - 20.f, scroll->getPositionY()}
+        );
         runMMPAnimation(scroll, CCEaseBackIn::create(move));
     }
 };

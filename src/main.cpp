@@ -123,6 +123,17 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				leftSideMenu = typeinfo_cast<CCMenu*>(getChildByID("side-menu"));
 			}
 
+			// Recalculate Geode's controller hint after changing the menu layout.
+			if (sideLayoutActive) {
+				if (auto settingsButton = bottomMenu->getChildByID("settings-button")) {
+					if (auto settingsHint = getChildByID("settings-gamepad-icon")) {
+						settingsHint->setPosition(
+							this->convertToNodeSpace(settingsButton->convertToWorldSpace(CCPointZero))
+						);
+					}
+				}
+			}
+
 			AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, false);
 
 			AnimateRight::animate(this, winSize, speed, slideType, false, rightX, rightY);

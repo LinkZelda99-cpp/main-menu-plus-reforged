@@ -190,6 +190,24 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				bottomMenu->updateLayout();
 			}
 
+			// Let later MenuLayer hooks add their buttons before the final layout pass.
+			if (sideLayoutActive) {
+				queueInMainThread([self = WeakRef(this)] {
+					if (auto layer = self.lock()) {
+						if (auto menu = typeinfo_cast<CCMenu*>(layer->getChildByID("bottom-menu"))) {
+							AnimateSide::updateLayout(menu);
+							if (auto settingsButton = menu->getChildByID("settings-button")) {
+								if (auto settingsHint = layer->getChildByID("settings-gamepad-icon")) {
+									settingsHint->setPosition(
+										layer->convertToNodeSpace(menu->convertToWorldSpace(settingsButton->getPosition()))
+									);
+								}
+							}
+						}
+					}
+				});
+			}
+
 			geode::log::info("OMM: {}", reDashSupport);
 		}
 		return true;

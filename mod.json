@@ -39,7 +39,7 @@
     },
     "toggle-links": {
       "name": "Toggle Social Media Menu",
-      "description": "toggles the social media menu",
+      "description": "Hides the vanilla social buttons while leaving buttons added by other mods visible.",
       "default": false,
       "type": "bool"
     },
@@ -61,12 +61,6 @@
       "name": "Disable Info Btn",
       "enable-if": "enable-mod",
       "enable-if-description": "You Cannot Change This While The Mod Is Off!"
-    },
-    "popup-on-omm": {
-      "type": "bool",
-      "default": true,
-      "name": "Warning Popup on OverCharged main menu",
-      "description": "Enables/Disables the warning popup when the user has OverCharged main menu"
     },
     "slide-value-settings": {
       "type": "title",

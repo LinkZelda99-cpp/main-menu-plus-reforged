@@ -111,6 +111,6 @@ public:
 
         sideMenu->stopActionByTag(0x4D4D50);
         action->setTag(0x4D4D50);
-        sideMenu->runAction(action);
+        runMMPAnimation(sideMenu, action);
     }
 };

@@ -23,6 +23,7 @@ bool profBtnRepos = false;
 bool infoBtn = false;
 bool linksMenu = false;
 bool sideLayoutActive = false;
+AnimateSide::Config sideConfig;
 CCMenu* bottomMenu = nullptr;
 CCMenu* rightMenu = nullptr;
 float rightX = 0.f;
@@ -43,6 +44,15 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
 		infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
 		linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
+
+		sideConfig.viewportWidth = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-menu-width"));
+		sideConfig.viewportHeight = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-menu-height"));
+		sideConfig.iconScale = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-icon-scale")) / 100.f;
+		sideConfig.spacing = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-icon-spacing"));
+		sideConfig.leftOffset = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-menu-left-offset"));
+		sideConfig.mouseWheel = Mod::get()->getSettingValue<bool>("scroll-mouse-wheel");
+		sideConfig.background = Mod::get()->getSettingValue<bool>("side-menu-background");
+		sideConfig.backgroundOpacity = static_cast<float>(Mod::get()->getSettingValue<int64_t>("side-menu-background-opacity"));
 
 		reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
 		
@@ -117,10 +127,22 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 			AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, false);
 
-			auto leftSideMenu = AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, false);
+			auto leftSideMenu = AnimateSide::animate(this, bottomMenu, winSize, speed, slideType, btnRepos, reDashSupport, sideConfig, false);
 			sideLayoutActive = leftSideMenu != nullptr;
 			if (!leftSideMenu && reDashSupport) {
 				leftSideMenu = typeinfo_cast<CCMenu*>(getChildByID("side-menu"));
+			}
+
+			if (sideLayoutActive) {
+				auto weakLayer = WeakRef(this);
+				listenForKeybindSettingPresses("scroll-up-keybind", [weakLayer](Keybind const&, bool down, bool repeat, double) {
+					if (!down || repeat || !Mod::get()->getSettingValue<bool>("scroll-with-arrow-keys")) return;
+					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, -70.f);
+				});
+				listenForKeybindSettingPresses("scroll-down-keybind", [weakLayer](Keybind const&, bool down, bool repeat, double) {
+					if (!down || repeat || !Mod::get()->getSettingValue<bool>("scroll-with-arrow-keys")) return;
+					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, 70.f);
+				});
 			}
 
 			// Recalculate Geode's controller hint after changing the menu layout.
@@ -183,24 +205,31 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 
 			if (sideLayoutActive) {
-				AnimateSide::updateLayout(bottomMenu);
+				AnimateSide::updateLayout(bottomMenu, AnimateSide::getScrollLayer(this), sideConfig);
 			} else if (reDashSupport && leftSideMenu) {
 				leftSideMenu->updateLayout();
 			} else if (btnRepos && !reDashSupport && bottomMenu) {
 				bottomMenu->updateLayout();
 			}
 
-			// Let later MenuLayer hooks add their buttons before the final layout pass.
+			// Re-layout after later MenuLayer hooks have added their own buttons.
 			if (sideLayoutActive) {
-				queueInMainThread([self = WeakRef(this)] {
-					if (auto layer = self.lock()) {
-						if (auto menu = typeinfo_cast<CCMenu*>(layer->getChildByID("bottom-menu"))) {
-							AnimateSide::updateLayout(menu);
-							if (auto settingsButton = menu->getChildByID("settings-button")) {
-								if (auto settingsHint = layer->getChildByID("settings-gamepad-icon")) {
-									settingsHint->setPosition(
-										layer->convertToNodeSpace(menu->convertToWorldSpace(settingsButton->getPosition()))
-									);
+				auto weakMenu = WeakRef(bottomMenu);
+				auto weakScroll = WeakRef(AnimateSide::getScrollLayer(this));
+				auto config = sideConfig;
+				queueInMainThread([weakMenu, weakScroll, config, weakLayer = WeakRef(this)] {
+					if (auto menuNode = weakMenu.lock()) {
+						if (auto scrollNode = weakScroll.lock()) {
+							auto menu = typeinfo_cast<CCMenu*>(menuNode);
+							auto scroll = typeinfo_cast<geode::ScrollLayer*>(scrollNode);
+							AnimateSide::updateLayout(menu, scroll, config);
+							if (auto layer = weakLayer.lock()) {
+								if (auto settingsButton = menu->getChildByID("settings-button")) {
+									if (auto settingsHint = layer->getChildByID("settings-gamepad-icon")) {
+										settingsHint->setPosition(
+											layer->convertToNodeSpace(menu->convertToWorldSpace(settingsButton->getPosition()))
+										);
+									}
 								}
 							}
 						}
@@ -235,7 +264,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
 			AnimateCenter::hide(this, winSize, speed, slideType, reDashSupport);
 			if (sideLayoutActive) {
-				AnimateSide::hide(this, speed, btnRepos, reDashSupport);
+				AnimateSide::hide(this, speed);
 			} else if (btnRepos && !reDashSupport) {
 				AnimateBottom::hide(this, bottomMenu, winSize, speed, slideType);
 			}
@@ -247,7 +276,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateTitle::animate(this, winSize, speed, slideType, true);
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 			if (sideLayoutActive) {
-				AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, true);
+				AnimateSide::animate(this, bottomMenu, winSize, speed, slideType, btnRepos, reDashSupport, sideConfig, true);
 			} else if (btnRepos && !reDashSupport) {
 				AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, true);
 			}

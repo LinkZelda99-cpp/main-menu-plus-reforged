@@ -216,10 +216,10 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 						// Recalculate Geode's controller hint after changing the menu layout.
 			if (sideLayoutActive) {
-				if (auto settingsButton = bottomMenu->getChildByID("settings-button")) {
+				if (auto settingsButton = leftSideMenu->getChildByID("settings-button")) {
 					if (auto settingsHint = getChildByID("settings-gamepad-icon")) {
 						settingsHint->setPosition(
-							this->convertToNodeSpace(bottomMenu->convertToWorldSpace(settingsButton->getPosition()))
+							this->convertToNodeSpace(leftSideMenu->convertToWorldSpace(settingsButton->getPosition()))
 						);
 					}
 				}
@@ -274,7 +274,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 
 			if (sideLayoutActive) {
-				AnimateSide::updateLayout(bottomMenu, AnimateSide::getScrollLayer(this), sideConfig);
+				AnimateSide::updateLayout(leftSideMenu, AnimateSide::getScrollLayer(this), sideConfig);
 				if (leftSideMenu) leftSideMenu->updateLayout();
 			} else if (reDashSupport && leftSideMenu) {
 				leftSideMenu->updateLayout();

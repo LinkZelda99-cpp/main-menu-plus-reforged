@@ -10,6 +10,7 @@ The goal is to coexist with mods that add buttons or UI to the main menu, not ju
 - Geode's shared `side-menu` extension point is not repositioned or repurposed by the normal layout.
 - When the social-menu option is off, MMP hides only the six known vanilla social buttons. Other mods' children in `social-media-menu` remain visible.
 - MMP-owned nodes use namespaced IDs.
+- MMP performs a deferred layout pass so buttons added by later `MenuLayer` hooks are included.
 - MMP replaces only its own tagged animation actions, rather than calling `stopAllActions` on shared game nodes.
 - ReDash is detected separately because it also changes the main menu; MMP avoids applying its normal bottom-menu layout in that case.
 

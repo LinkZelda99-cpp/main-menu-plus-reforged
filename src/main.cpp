@@ -42,9 +42,10 @@ class $modify(AnimMenuLayer, MenuLayer) {
 	bool init() override {
 		if (!MenuLayer::init()) return false;
 
-		// Ensure Geode 6's built-in MenuLayer IDs exist before looking them up.
-		// This is safe if Geode's own ID hook has already provided them.
-		bool nodeIDsProvided = NodeIDs::provideFor(this);
+		// Geode 6 provides MenuLayer node IDs before this hook runs.
+		// Do not register the same IDs a second time; only inspect the nodes below.
+		bool nodeIDsProvided = getChildByID("bottom-menu") != nullptr &&
+			getChildByID("side-menu") != nullptr;
 
 
 		setActiveMenuLayer(nullptr);
@@ -245,29 +246,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				bottomMenu->updateLayout();
 			}
 
-			// Re-layout after later MenuLayer hooks have added their own buttons.
-			if (sideLayoutActive) {
-				auto weakMenu = WeakRef(bottomMenu);
-				auto weakScroll = WeakRef(AnimateSide::getScrollLayer(this));
-				auto config = sideConfig;
-				queueInMainThread([weakMenu, weakScroll, config, weakLayer = WeakRef(this)] {
-					if (auto menuNode = weakMenu.lock()) {
-						if (auto scrollNode = weakScroll.lock()) {
-							auto menu = menuNode.data();
-							auto scroll = scrollNode.data();
-							AnimateSide::updateLayout(menu, scroll, config);
-							if (auto layer = weakLayer.lock()) {
-								if (auto settingsButton = menu->getChildByID("settings-button")) {
-									if (auto settingsHint = layer->getChildByID("settings-gamepad-icon")) {
-										settingsHint->setPosition(
-											layer->convertToNodeSpace(menu->convertToWorldSpace(settingsButton->getPosition()))
-										);
-									}
-								}
-							}
-						}
-					}
-				});
+			// The menu is laid out synchronously above. Avoid scheduling a second
+			// pass against MenuLayer children after init has returned.
 			}
 
 			geode::log::info("OMM: {}", reDashSupport);

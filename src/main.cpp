@@ -197,6 +197,16 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			sideLayoutActive = leftSideMenu != nullptr;
 			setActiveMenuLayer(sideLayoutActive ? this : nullptr);
 
+			log::info(
+				"MMP side layout: active={}, horizontal-setting={}, ReDash={}, bottom-buttons={}, content-buttons={}, scroll-layer={}",
+				sideLayoutActive,
+				btnRepos,
+				reDashSupport,
+				bottomMenu ? bottomMenu->getChildrenCount() : 0,
+				leftSideMenu ? leftSideMenu->getChildrenCount() : 0,
+				AnimateSide::getScrollLayer(this) != nullptr
+			);
+
 			if (sideLayoutActive) {
 				AnimateSide::updateArrowButtons(
 					this,

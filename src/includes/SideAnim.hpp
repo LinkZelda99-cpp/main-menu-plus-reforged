@@ -1,5 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 
@@ -87,9 +88,7 @@ public:
             action = CCEaseBackOut::create(move);
         }
 
-        sideMenu->stopActionByTag(0x4D4D50);
-        action->setTag(0x4D4D50);
-        sideMenu->runAction(action);
+        runMMPAnimation(sideMenu, action);
         return sideMenu;
     }
 

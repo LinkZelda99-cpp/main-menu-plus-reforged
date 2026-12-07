@@ -239,6 +239,22 @@
       "name": "Scroll Down",
       "priority": 3,
       "enable-if": "scroll-with-arrow-keys"
+    },
+    "scroll-step": {
+      "type": "int",
+      "default": 70,
+      "name": "Arrow Scroll Distance",
+      "description": "How far the side menu moves for each Up/Down key press.",
+      "min": 20,
+      "max": 160,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 5,
+        "arrow-step": 5
+      },
+      "enable-if": "scroll-with-arrow-keys"
     }
   },
   "links": {

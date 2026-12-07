@@ -1,3 +1,4 @@
+
 #pragma once
 #include <Geode/Geode.hpp>
 #include <algorithm>
@@ -137,12 +138,15 @@ public:
         scroll->setPosition(panelPosition);
 
         auto background = sideMenu->getChildByID("main-menu-plus-side-background");
+
         if (config.background) {
             if (!background) {
                 auto panel = CCLayerColor::create({0, 0, 0, 180}, width, height);
                 if (panel) {
                     panel->setID("main-menu-plus-side-background"_spr);
-                    panel->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
+                    panel->setOpacity(static_cast<GLubyte>(
+                        std::clamp(config.backgroundOpacity, 0.f, 255.f)
+                    ));
                     panel->setPosition(panelPosition);
                     sideMenu->addChild(panel, -2);
                     background = panel;
@@ -150,7 +154,12 @@ public:
             } else {
                 background->setContentSize({width, height});
                 background->setPosition(panelPosition);
-                background->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
+
+                if (auto panel = typeinfo_cast<CCLayerColor*>(background)) {
+                    panel->setOpacity(static_cast<GLubyte>(
+                        std::clamp(config.backgroundOpacity, 0.f, 255.f)
+                    ));
+                }
             }
         } else if (background) {
             background->removeFromParentAndCleanup(true);

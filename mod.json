@@ -8,12 +8,16 @@
   },
   "id": "linkzelda99-cpp.main-menu-plus-reforged",
   "name": "Main Menu Plus Reforged",
-  "version": "v1.10.2",
+  "version": "v1.11.0",
   "developer": "LinkZelda99-cpp",
   "description": "Community port of Main Menu Plus for GD",
   "dependencies": {
     "geode.node-ids": {
       "version": ">=1.24.1",
+      "required": true
+    },
+    "raydeeux.pages_api": {
+      "version": ">=1.4.15",
       "required": true
     }
   },
@@ -96,7 +100,7 @@
     },
     "keybinds": {
       "type": "title",
-      "name": "Scrolling Keybinds"
+      "name": "Keybinds"
     },
     "settings-keybind": {
       "type": "keybind",
@@ -105,156 +109,23 @@
       "name": "Open Settings",
       "priority": 1
     },
-    "side-menu-settings": {
-      "type": "title",
-      "name": "Side Menu & Scrolling"
-    },
-    "scroll-mouse-wheel": {
+    "toggle-moreGames": {
       "type": "bool",
-      "default": true,
-      "name": "Mouse Wheel Scrolling",
-      "description": "Scroll the side menu with the mouse wheel when the pointer is over it."
+      "name": "Toggle More Games",
+      "description": "Shows or hides the More Games button.",
+      "default": false
     },
-    "scroll-with-arrow-keys": {
+    "btn-repos": {
       "type": "bool",
-      "default": true,
-      "name": "Arrow Key Scrolling",
-      "description": "Use the configured up and down keys to scroll through the side menu."
+      "name": "Bottom Menu Button Reposition",
+      "description": "Keeps the MMP info and settings buttons in the bottom menu instead of the side menu.",
+      "default": false
     },
-    "side-menu-width": {
-      "type": "int",
-      "default": 76,
-      "name": "Side Menu Width",
-      "description": "Width of the visible scrolling area.",
-      "min": 56,
-      "max": 130,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 2,
-        "arrow-step": 2
-      }
-    },
-    "side-menu-height": {
-      "type": "int",
-      "default": 300,
-      "name": "Side Menu Height",
-      "description": "Height of the visible scrolling area.",
-      "min": 140,
-      "max": 420,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 10,
-        "arrow-step": 10
-      }
-    },
-    "side-icon-scale": {
-      "type": "int",
-      "default": 100,
-      "name": "Button Icon Size",
-      "description": "Scale the menu buttons relative to their original size (percent).",
-      "min": 60,
-      "max": 140,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 5,
-        "arrow-step": 5
-      }
-    },
-    "side-icon-spacing": {
-      "type": "int",
-      "default": 8,
-      "name": "Button Spacing",
-      "description": "Vertical space between menu buttons.",
-      "min": 0,
-      "max": 24,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 1,
-        "arrow-step": 1
-      }
-    },
-    "side-menu-left-offset": {
-      "type": "int",
-      "default": 10,
-      "name": "Side Menu Left Offset",
-      "description": "Distance from the left edge of the screen.",
-      "min": 0,
-      "max": 100,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 2,
-        "arrow-step": 2
-      }
-    },
-    "side-menu-background": {
+    "popup-on-omm": {
       "type": "bool",
-      "default": false,
-      "name": "Side Menu Background",
-      "description": "Show a subtle dark panel behind the scrolling menu."
-    },
-    "side-menu-background-opacity": {
-      "type": "int",
-      "default": 100,
-      "name": "Background Opacity",
-      "description": "Opacity of the side menu background.",
-      "min": 0,
-      "max": 255,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 5,
-        "arrow-step": 5
-      },
-      "enable-if": "side-menu-background"
-    },
-    "scroll-up-keybind": {
-      "type": "keybind",
-      "default": "Up",
-      "category": "universal",
-      "name": "Scroll Up",
-      "priority": 2,
-      "enable-if": "scroll-with-arrow-keys"
-    },
-    "scroll-down-keybind": {
-      "type": "keybind",
-      "default": "Down",
-      "category": "universal",
-      "name": "Scroll Down",
-      "priority": 3,
-      "enable-if": "scroll-with-arrow-keys"
-    },
-    "scroll-step": {
-      "type": "int",
-      "default": 70,
-      "name": "Arrow Scroll Distance",
-      "description": "How far the side menu moves for each Up/Down key press.",
-      "min": 20,
-      "max": 160,
-      "control": {
-        "slider": true,
-        "input": true,
-        "arrows": true,
-        "slider-step": 5,
-        "arrow-step": 5
-      },
-      "enable-if": "scroll-with-arrow-keys"
-    },
-    "show-scroll-arrows": {
-      "type": "bool",
-      "default": true,
-      "name": "Show Scroll Arrows",
-      "description": "Show clickable up/down arrow buttons around the side menu."
+      "name": "Warning Popup on OverCharged Main Menu",
+      "description": "Shows a warning if another menu overhaul prevents the bottom menu from being animated.",
+      "default": true
     }
   },
   "links": {

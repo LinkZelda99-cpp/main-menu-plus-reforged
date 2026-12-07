@@ -128,7 +128,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				if (auto settingsButton = bottomMenu->getChildByID("settings-button")) {
 					if (auto settingsHint = getChildByID("settings-gamepad-icon")) {
 						settingsHint->setPosition(
-							this->convertToNodeSpace(settingsButton->convertToWorldSpace(CCPointZero))
+							this->convertToNodeSpace(bottomMenu->convertToWorldSpace(settingsButton->getPosition()))
 						);
 					}
 				}
@@ -191,8 +191,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 
 			geode::log::info("OMM: {}", reDashSupport);
-
-			queueInMainThread([self = WeakRef(this)]{ if (auto s = self.lock()) { AnimateBottom::createWarning();} });
 		}
 		return true;
 

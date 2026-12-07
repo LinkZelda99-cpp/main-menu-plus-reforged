@@ -1,8 +1,8 @@
 # 1.9.1
 - Ported metadata to Geode 6.1.0 and Geometry Dash 2.2091.
-- Removed the Pages API dependency and stopped using Geode's shared side-menu as if it were a PageMenu.
-- Created a namespaced menu for the vanilla bottom-menu buttons supported by the side animation.
-- Preserved mod-added bottom-menu children and Geode's side-menu extension point.
+- Removed the Pages API dependency and stopped treating Geode's shared side-menu as a PageMenu.
+- Applies the vertical layout to the existing bottom-menu without reparenting its children.
+- Preserves other mods' menu-child lookups and leaves Geode's side-menu extension point untouched.
 - Removed the obsolete More Games animation and setting, since GD 2.209 removed that menu.
 - Updated CI to build against the SDK version declared in mod.json.
 

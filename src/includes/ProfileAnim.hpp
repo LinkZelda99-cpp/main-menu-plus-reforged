@@ -120,8 +120,8 @@ protected:
            
         CCActionInterval* uNAction = CCEaseBackIn::create(uNMove);
 
-        profile->runAction(action);
-        userName->runAction(uNAction);
+        runMMPAnimation(profile, action);
+        runMMPAnimation(userName, uNAction);
 
         return true;
     }

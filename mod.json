@@ -37,12 +37,6 @@
       "type": "title",
       "name": "Main Settings"
     },
-    "toggle-moreGames": {
-      "type": "bool",
-      "name": "Toggle More Games",
-      "description": "Toggles The More Games Button",
-      "default": false
-    },
     "toggle-links": {
       "name": "Toggle Social Media Menu",
       "description": "toggles the social media menu",

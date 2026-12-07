@@ -52,10 +52,15 @@ public:
         bottomMenu->setLayout(ColumnLayout::create()->setGap(10.f));
         updateLayout(bottomMenu);
 
+        float targetY = winSize.height / 3.f;
+        if (!isFromHide) {
+            bottomMenu->setPosition({-100.f, targetY});
+        }
+
         float speedDiff = isFromHide ? 0.f : 0.5f;
         auto move = CCMoveTo::create(
             speed + speedDiff,
-            CCPoint{25.f, winSize.height / 3.f}
+            CCPoint{25.f, targetY}
         );
 
         CCActionInterval* action = nullptr;

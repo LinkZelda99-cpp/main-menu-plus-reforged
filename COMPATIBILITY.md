@@ -6,10 +6,10 @@ The goal is to coexist with mods that add buttons or UI to the main menu, not ju
 
 ## Compatibility safeguards
 
-- MMP moves the original `bottom-menu` node as a whole into its own Geode `ScrollLayer`; the vanilla and mod-added buttons remain children of the same original `CCMenu`.
+- MMP hosts a Geode `ScrollLayer` under the existing `side-menu` node and moves the original `bottom-menu` object into the scroll content; its vanilla and mod-added buttons remain children of that same `CCMenu`.
 - The scroll area clips its own content and can use touch/drag, mouse-wheel, and configurable Up/Down keybind scrolling.
-- The original `bottom-menu` object and ID are retained, rather than rebuilding or replacing its buttons.
-- MMP does not repurpose Geode's separate `side-menu` extension point.
+- The original `bottom-menu` object, ID, and its direct child-button relationships are retained, rather than rebuilding or replacing its buttons. Its parent path changes because it becomes scroll content; mods that require `bottom-menu` to be a direct child of `MenuLayer` still need explicit testing.
+- MMP retains the original `side-menu` node and ID, adding its scroll panel as a child. Third-party children of `side-menu` are not reparented.
 - When the social-menu option is off, MMP hides only the six known vanilla social buttons. Other mods' children in `social-media-menu` remain visible.
 - MMP-owned nodes use namespaced IDs.
 - MMP performs a deferred layout pass so buttons added by later `MenuLayer` hooks are included.

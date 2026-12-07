@@ -8,7 +8,7 @@
   },
   "id": "linkzelda99-cpp.main-menu-plus-reforged",
   "name": "Main Menu Plus Reforged",
-  "version": "v1.11.0",
+  "version": "v1.11.1",
   "developer": "LinkZelda99-cpp",
   "description": "Community port of Main Menu Plus for GD",
   "dependencies": {
@@ -120,12 +120,6 @@
       "name": "Bottom Menu Button Reposition",
       "description": "Keeps the MMP info and settings buttons in the bottom menu instead of the side menu.",
       "default": false
-    },
-    "popup-on-omm": {
-      "type": "bool",
-      "name": "Warning Popup on OverCharged Main Menu",
-      "description": "Shows a warning if another menu overhaul prevents the bottom menu from being animated.",
-      "default": true
     }
   },
   "links": {

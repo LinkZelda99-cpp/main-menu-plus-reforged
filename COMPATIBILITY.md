@@ -2,6 +2,8 @@
 
 Main Menu Plus Reforged targets Geometry Dash 2.2091 and Geode 6.1.0.
 
+This fork uses the distinct ID `linkzelda99-cpp.main-menu-plus-reforged` and marks the original `bluescratch.main_menu_plus` mod as a breaking incompatibility. Do not enable both. Existing settings from the original ID are not automatically migrated.
+
 The goal is to coexist with mods that add buttons or UI to the main menu, not just avoid crashes.
 
 ## Compatibility safeguards

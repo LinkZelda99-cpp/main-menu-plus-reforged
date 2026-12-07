@@ -6,11 +6,11 @@
     "mac": "2.2091",
     "ios": "2.2091"
   },
-  "id": "bluescratch.main_menu_plus",
+  "id": "linkzelda99-cpp.main-menu-plus-reforged",
   "name": "Main Menu Plus Reforged",
-  "version": "v1.10.0",
+  "version": "v1.10.1",
   "developer": "LinkZelda99-cpp",
-  "description": "A Mod Which Adds Animations To The GD Menu!",
+  "description": "Community port of Main Menu Plus for GD",
   "dependencies": {
     "geode.node-ids": {
       "version": ">=1.24.1",
@@ -272,5 +272,11 @@
       "resources/*.png",
       "resources/previews/*.png"
     ]
+  },
+  "incompatibilities": {
+    "bluescratch.main_menu_plus": {
+      "version": "*",
+      "breaking": true
+    }
   }
 }

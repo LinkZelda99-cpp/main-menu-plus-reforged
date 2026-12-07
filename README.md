@@ -46,3 +46,8 @@ The GitHub Actions workflow builds Windows, macOS, iOS, Android 32-bit, and Andr
 - [LinkZelda99-cpp](https://github.com/LinkZelda99-cpp) — Reforged port and maintenance
 
 See [about.md](about.md) for in-game credits and preview images.
+
+
+## Mod identity and migration
+
+This fork uses the Geode ID `linkzelda99-cpp.main-menu-plus-reforged` and declares the original `bluescratch.main_menu_plus` mod incompatible. Do not enable both implementations together. Because Geode stores settings by mod ID, settings from the original mod are not automatically transferred to this fork.

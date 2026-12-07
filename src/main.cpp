@@ -136,6 +136,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 			auto leftSideMenu = AnimateSide::animate(this, bottomMenu, winSize, speed, slideType, btnRepos, reDashSupport, sideConfig, false);
 			sideLayoutActive = leftSideMenu != nullptr;
+			setActiveMenuLayer(sideLayoutActive ? this : nullptr);
 
 			if (sideLayoutActive) {
 				AnimateSide::updateArrowButtons(
@@ -154,19 +155,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				leftSideMenu = typeinfo_cast<CCMenu*>(getChildByID("side-menu"));
 			}
 
-			if (sideLayoutActive) {
-				auto weakLayer = WeakRef(this);
-				listenForKeybindSettingPresses("scroll-up-keybind", [weakLayer](Keybind const&, bool down, bool repeat, double) {
-					if (!down || repeat || !Mod::get()->getSettingValue<bool>("scroll-with-arrow-keys")) return;
-					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, -static_cast<float>(Mod::get()->getSettingValue<int64_t>("scroll-step")));
-				});
-				listenForKeybindSettingPresses("scroll-down-keybind", [weakLayer](Keybind const&, bool down, bool repeat, double) {
-					if (!down || repeat || !Mod::get()->getSettingValue<bool>("scroll-with-arrow-keys")) return;
-					if (auto layer = weakLayer.lock()) AnimateSide::scrollBy(layer, static_cast<float>(Mod::get()->getSettingValue<int64_t>("scroll-step")));
-				});
-			}
-
-			// Recalculate Geode's controller hint after changing the menu layout.
+						// Recalculate Geode's controller hint after changing the menu layout.
 			if (sideLayoutActive) {
 				if (auto settingsButton = bottomMenu->getChildByID("settings-button")) {
 					if (auto settingsHint = getChildByID("settings-gamepad-icon")) {

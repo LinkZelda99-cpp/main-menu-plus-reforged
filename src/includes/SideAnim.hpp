@@ -21,6 +21,10 @@ public:
         bool showArrows = true;
     };
 
+    static CCPoint toSideMenuSpace(CCNode* parent, CCMenu* sideMenu, const CCPoint& point) {
+        return sideMenu->convertToNodeSpace(parent->convertToWorldSpace(point));
+    }
+
     static CCMenu* getSideMenu(CCNode* parent) {
         if (!parent) return nullptr;
         return typeinfo_cast<CCMenu*>(parent->getChildByID("side-menu"));
@@ -110,7 +114,7 @@ public:
             if (!scroll) return nullptr;
 
             scroll->setID("main-menu-plus-scroll-layer"_spr);
-            scroll->setPosition(sideMenu->convertToNodeSpace({x, y}));
+            scroll->setPosition(toSideMenuSpace(parent, sideMenu, {x, y}));
             scroll->setZOrder(-1);
             scroll->enableTouchClipping(true);
             scroll->enableScrollClipping(true);
@@ -127,7 +131,7 @@ public:
             bottomMenu->setID("bottom-menu");
         }
 
-        auto panelPosition = sideMenu->convertToNodeSpace({x, y});
+        auto panelPosition = toSideMenuSpace(parent, sideMenu, {x, y});
         scroll->setContentSize({width, height});
         scroll->enableScrollWheel(config.mouseWheel);
         scroll->setPosition(panelPosition);
@@ -228,9 +232,9 @@ public:
         float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
         float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
         float y = (winSize.height - height) / 2.f;
-        auto panelPosition = sideMenu->convertToNodeSpace({x, y});
-        auto topPosition = sideMenu->convertToNodeSpace({x + width / 2.f, y + height + 12.f});
-        auto bottomPosition = sideMenu->convertToNodeSpace({x + width / 2.f, y - 12.f});
+        auto panelPosition = toSideMenuSpace(parent, sideMenu, {x, y});
+        auto topPosition = toSideMenuSpace(parent, sideMenu, {x + width / 2.f, y + height + 12.f});
+        auto bottomPosition = toSideMenuSpace(parent, sideMenu, {x + width / 2.f, y - 12.f});
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         for (auto [button, destination] : {

@@ -7,7 +7,7 @@ The goal is to coexist with mods that add buttons or UI to the main menu, not ju
 ## Compatibility safeguards
 
 - MMP hosts a Geode `ScrollLayer` under the existing `side-menu` node and moves the original `bottom-menu` object into the scroll content; its vanilla and mod-added buttons remain children of that same `CCMenu`.
-- The scroll area clips its own content and can use touch/drag, mouse-wheel, and configurable Up/Down keybind scrolling.
+- The scroll area clips its own content and can use touch/drag, mouse-wheel, clickable arrow-button, and configurable Up/Down keybind scrolling.
 - The original `bottom-menu` object, ID, and its direct child-button relationships are retained, rather than rebuilding or replacing its buttons. Its parent path changes because it becomes scroll content; mods that require `bottom-menu` to be a direct child of `MenuLayer` still need explicit testing.
 - MMP retains the original `side-menu` node and ID, adding its scroll panel as a child. Third-party children of `side-menu` are not reparented.
 - When the social-menu option is off, MMP hides only the six known vanilla social buttons. Other mods' children in `social-media-menu` remain visible.
@@ -40,7 +40,7 @@ These are targets to test, not a claim that the combinations have already passed
 3. Confirm the vanilla achievements, settings, stats, and Newgrounds buttons still work in the scrollable side panel.
 4. Install each priority target individually, then test common combinations.
 5. Confirm buttons added by other mods to `bottom-menu` appear in the scroll area and remain clickable.
-6. Test mouse-wheel scrolling on/off, Up/Down keybinds, drag scrolling, icon scale, spacing, panel dimensions, background opacity, horizontal fallback, and hide/show.
+6. Test mouse-wheel scrolling on/off, clickable arrows, Up/Down keybinds, drag scrolling, icon scale, spacing, panel dimensions, background opacity, horizontal fallback, and hide/show.
 7. Test the Geode button, settings-gamepad hint, social-menu option, and ReDash path.
 8. Repeat on Windows, macOS, Android 32-bit, Android 64-bit, and iOS where supported.
 

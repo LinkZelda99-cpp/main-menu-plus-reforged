@@ -102,7 +102,7 @@
     },
     "keybinds": {
       "type": "title",
-      "name": "keybinds"
+      "name": "Scrolling Keybinds"
     },
     "settings-keybind": {
       "type": "keybind",
@@ -110,6 +110,135 @@
       "category": "universal",
       "name": "Open Settings",
       "priority": 1
+    },
+    "side-menu-settings": {
+      "type": "title",
+      "name": "Side Menu & Scrolling"
+    },
+    "scroll-mouse-wheel": {
+      "type": "bool",
+      "default": true,
+      "name": "Mouse Wheel Scrolling",
+      "description": "Scroll the side menu with the mouse wheel when the pointer is over it."
+    },
+    "scroll-with-arrow-keys": {
+      "type": "bool",
+      "default": true,
+      "name": "Arrow Key Scrolling",
+      "description": "Use the configured up and down keys to scroll through the side menu."
+    },
+    "side-menu-width": {
+      "type": "int",
+      "default": 76,
+      "name": "Side Menu Width",
+      "description": "Width of the visible scrolling area.",
+      "min": 56,
+      "max": 130,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 2,
+        "arrow-step": 2
+      }
+    },
+    "side-menu-height": {
+      "type": "int",
+      "default": 300,
+      "name": "Side Menu Height",
+      "description": "Height of the visible scrolling area.",
+      "min": 140,
+      "max": 420,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 10,
+        "arrow-step": 10
+      }
+    },
+    "side-icon-scale": {
+      "type": "int",
+      "default": 100,
+      "name": "Button Icon Size",
+      "description": "Scale the menu buttons relative to their original size (percent).",
+      "min": 60,
+      "max": 140,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 5,
+        "arrow-step": 5
+      }
+    },
+    "side-icon-spacing": {
+      "type": "int",
+      "default": 8,
+      "name": "Button Spacing",
+      "description": "Vertical space between menu buttons.",
+      "min": 0,
+      "max": 24,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 1,
+        "arrow-step": 1
+      }
+    },
+    "side-menu-left-offset": {
+      "type": "int",
+      "default": 10,
+      "name": "Side Menu Left Offset",
+      "description": "Distance from the left edge of the screen.",
+      "min": 0,
+      "max": 100,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 2,
+        "arrow-step": 2
+      }
+    },
+    "side-menu-background": {
+      "type": "bool",
+      "default": false,
+      "name": "Side Menu Background",
+      "description": "Show a subtle dark panel behind the scrolling menu."
+    },
+    "side-menu-background-opacity": {
+      "type": "int",
+      "default": 100,
+      "name": "Background Opacity",
+      "description": "Opacity of the side menu background.",
+      "min": 0,
+      "max": 255,
+      "control": {
+        "slider": true,
+        "input": true,
+        "arrows": true,
+        "slider-step": 5,
+        "arrow-step": 5
+      },
+      "enable-if": "side-menu-background"
+    },
+    "scroll-up-keybind": {
+      "type": "keybind",
+      "default": "Up",
+      "category": "universal",
+      "name": "Scroll Up",
+      "priority": 2,
+      "enable-if": "scroll-with-arrow-keys"
+    },
+    "scroll-down-keybind": {
+      "type": "keybind",
+      "default": "Down",
+      "category": "universal",
+      "name": "Scroll Down",
+      "priority": 3,
+      "enable-if": "scroll-with-arrow-keys"
     }
   },
   "links": {

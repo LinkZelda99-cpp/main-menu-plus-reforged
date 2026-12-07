@@ -5,52 +5,36 @@
 using namespace geode::prelude;
 
 class AnimateSide {
-    static CCMenu* getOrCreateMenu(CCNode* parent, CCNode* bottomMenu) {
-        if (!parent || !bottomMenu) return nullptr;
+    static float getMenuHeight(CCMenu* menu) {
+        if (!menu) return 50.f;
 
-        // Keep Geode's own side-menu untouched: it is an extension point for other mods.
-        if (auto existing = parent->getChildByID("animated-side-menu"_spr)) {
-            return static_cast<CCMenu*>(existing);
+        float height = 0.f;
+        size_t visibleChildren = 0;
+
+        for (auto child : menu->getChildrenExt()) {
+            if (!child->isVisible()) continue;
+
+            height += child->getContentSize().height * child->getScaleY();
+            ++visibleChildren;
         }
 
-        auto sideMenu = CCMenu::create();
-        if (!sideMenu) return nullptr;
-
-        sideMenu->setID("animated-side-menu"_spr);
-        sideMenu->setContentSize({39.124f, 212.f});
-        sideMenu->setLayout(ColumnLayout::create()->setGap(10.f));
-
-        // Move only known vanilla buttons. Anything another mod added to bottom-menu
-        // stays there, and buttons added to Geode's side-menu are never touched.
-        constexpr const char* vanillaButtonIDs[] = {
-            "achievements-button",
-            "settings-button",
-            "stats-button",
-            "newgrounds-button"
-        };
-
-        for (auto id : vanillaButtonIDs) {
-            if (auto button = bottomMenu->getChildByID(id)) {
-                Ref<CCNode> retainedButton = button;
-                button->removeFromParent();
-                sideMenu->addChild(button);
-            }
+        if (visibleChildren > 1) {
+            height += 10.f * static_cast<float>(visibleChildren - 1);
         }
 
-        if (sideMenu->getChildrenCount() == 0) {
-            return nullptr;
-        }
-
-        sideMenu->setPosition({-99.f, 0.f});
-        parent->addChild(sideMenu, bottomMenu->getZOrder() + 1);
-
-        // Re-layout the remaining children without changing their parent or identity.
-        bottomMenu->updateLayout();
-        sideMenu->updateLayout();
-        return sideMenu;
+        return height < 50.f ? 50.f : height;
     }
 
 public:
+    // Re-layout the existing bottom menu in place. Keeping every child under its
+    // original parent preserves other mods' getChildByID lookups and callbacks.
+    static void updateLayout(CCMenu* menu) {
+        if (!menu) return;
+
+        menu->setContentSize({50.f, getMenuHeight(menu)});
+        menu->updateLayout();
+    }
+
     static CCMenu* animate(
         CCNode* parent,
         const CCSize& winSize,
@@ -62,19 +46,16 @@ public:
     ) {
         if (!parent || btnRepos || reDashSupport) return nullptr;
 
-        auto bottomMenu = parent->getChildByID("bottom-menu");
+        auto bottomMenu = typeinfo_cast<CCMenu*>(parent->getChildByID("bottom-menu"));
         if (!bottomMenu) return nullptr;
 
-        auto sideMenu = getOrCreateMenu(parent, bottomMenu);
-        if (!sideMenu) return nullptr;
-
-        float sideY = winSize.height / 3.f;
-        if (sideMenu->getPositionY() == 0.f) sideMenu->setPositionY(sideY);
+        bottomMenu->setLayout(ColumnLayout::create()->setGap(10.f));
+        updateLayout(bottomMenu);
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         auto move = CCMoveTo::create(
             speed + speedDiff,
-            CCPoint{25.f, sideY}
+            CCPoint{25.f, winSize.height / 3.f}
         );
 
         CCActionInterval* action = nullptr;
@@ -88,8 +69,8 @@ public:
             action = CCEaseBackOut::create(move);
         }
 
-        runMMPAnimation(sideMenu, action);
-        return sideMenu;
+        runMMPAnimation(bottomMenu, action);
+        return bottomMenu;
     }
 
     static void hide(
@@ -100,17 +81,14 @@ public:
     ) {
         if (!parent || btnRepos || reDashSupport) return;
 
-        auto sideMenu = parent->getChildByID("animated-side-menu"_spr);
-        if (!sideMenu) return;
+        auto bottomMenu = parent->getChildByID("bottom-menu");
+        if (!bottomMenu) return;
 
         auto move = CCMoveTo::create(
             speed,
-            CCPoint{-100.f, sideMenu->getPositionY()}
+            CCPoint{-100.f, bottomMenu->getPositionY()}
         );
         auto action = CCEaseBackIn::create(move);
-
-        sideMenu->stopActionByTag(0x4D4D50);
-        action->setTag(0x4D4D50);
-        runMMPAnimation(sideMenu, action);
+        runMMPAnimation(bottomMenu, action);
     }
 };

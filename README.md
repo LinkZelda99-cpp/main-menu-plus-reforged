@@ -18,11 +18,12 @@ It keeps the original menu-animation idea and focuses on making the implementati
 ## Compatibility approach
 
 - Targets Geode v6.1.0 and Geometry Dash 2.2091.
-- Leaves Geode's shared `side-menu` extension point alone in normal mode; the ReDash fallback only adds MMP's own utility buttons there.
-- Keeps every button under its original parent; the vertical layout is applied to `bottom-menu` in place.
-- Leaves Geode's shared `side-menu` extension point untouched.
-- Preserves third-party buttons and their `getChildByID` lookups instead of reparenting them.
-- Uses namespaced IDs for Main Menu Plus Reforged's own nodes.
+- Moves the original `bottom-menu` into a dedicated, clipped side-panel scroll area while keeping the original menu object and its child buttons together.
+- Includes buttons added to the bottom menu by other mods, not just the four vanilla buttons.
+- Uses Geode's `ScrollLayer` for touch/drag scrolling and optional mouse-wheel scrolling.
+- Supports configurable Up/Down keybinds, icon scale, spacing, viewport size, horizontal fallback, and an optional background.
+- Leaves Geode's separate `side-menu` extension point available to other mods.
+- Uses namespaced IDs and MMP-only animation tags.
 - Treats optional game menus and buttons as optional instead of assuming they exist.
 
 ### Compatibility testing

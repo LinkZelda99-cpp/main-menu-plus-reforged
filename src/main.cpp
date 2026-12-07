@@ -29,6 +29,8 @@ CCMenu* rightMenu = nullptr;
 float rightX = 0.f;
 float rightY = 0.f;
 
+void setActiveMenuLayer(CCNode* layer);
+
 class $modify(AnimMenuLayer, MenuLayer) {
 	static void onModify(auto& self) {
 		if (!self.setHookPriority("MenuLayer::init", Priority::Last)) {
@@ -39,6 +41,11 @@ class $modify(AnimMenuLayer, MenuLayer) {
 	bool init() override {
 		if (!MenuLayer::init()) return false;
 
+		setActiveMenuLayer(nullptr);
+		bottomMenu = nullptr;
+		rightMenu = nullptr;
+		rightX = 0.f;
+		rightY = 0.f;
 		menusAreHidden = false;
 		sideLayoutActive = false;
 

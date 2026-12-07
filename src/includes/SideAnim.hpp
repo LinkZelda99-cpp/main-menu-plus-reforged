@@ -18,9 +18,15 @@ public:
         bool background = false;
     };
 
-    static geode::ScrollLayer* getScrollLayer(CCNode* parent) {
+    static CCMenu* getSideMenu(CCNode* parent) {
         if (!parent) return nullptr;
-        return typeinfo_cast<geode::ScrollLayer*>(parent->getChildByID("main-menu-plus-scroll-layer"));
+        return typeinfo_cast<CCMenu*>(parent->getChildByID("side-menu"));
+    }
+
+    static geode::ScrollLayer* getScrollLayer(CCNode* parent) {
+        auto sideMenu = getSideMenu(parent);
+        if (!sideMenu) return nullptr;
+        return typeinfo_cast<geode::ScrollLayer*>(sideMenu->getChildByID("main-menu-plus-scroll-layer"));
     }
 
     static float getContentHeight(CCMenu* menu, float spacing) {
@@ -90,21 +96,30 @@ public:
         float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
         float y = (winSize.height - height) / 2.f;
 
+        auto sideMenu = getSideMenu(parent);
+        if (!sideMenu) return nullptr;
+
         auto scroll = getScrollLayer(parent);
         if (!scroll) {
+            // Use Geode's actual side-menu node as the host, retaining its ID so
+            // other mods can still find the extension point.
+            sideMenu->setLayout(nullptr);
+            sideMenu->setContentSize({width, height});
+            sideMenu->setPosition({x + width / 2.f, y + height / 2.f});
+
             scroll = geode::ScrollLayer::create({width, height}, config.mouseWheel, true);
             if (!scroll) return nullptr;
 
             scroll->setID("main-menu-plus-scroll-layer"_spr);
-            scroll->setPosition({x, y});
+            scroll->setPosition({0.f, 0.f});
+            scroll->setZOrder(-1);
             scroll->enableTouchClipping(true);
             scroll->enableScrollClipping(true);
             scroll->setCancelTouchLimit(10.f);
             scroll->setStealingTouches(true);
-            parent->addChild(scroll, 20);
+            sideMenu->addChild(scroll);
 
-            // Keep the original bottom-menu object and its children intact.
-            // This preserves the menu ID and lets other mods continue adding buttons to it.
+            // Keep the original bottom-menu object and all of its children intact.
             bottomMenu->retain();
             bottomMenu->removeFromParentAndCleanup(false);
             scroll->m_contentLayer->addChild(bottomMenu);
@@ -113,23 +128,25 @@ public:
             bottomMenu->setID("bottom-menu");
         }
 
+        sideMenu->setContentSize({width, height});
+        sideMenu->setPosition({x + width / 2.f, y + height / 2.f});
         scroll->setContentSize({width, height});
         scroll->enableScrollWheel(config.mouseWheel);
-        scroll->setPosition({x, y});
+        scroll->setPosition({0.f, 0.f});
 
-        auto background = parent->getChildByID("main-menu-plus-side-background");
+        auto background = sideMenu->getChildByID("main-menu-plus-side-background");
         if (config.background) {
             if (!background) {
                 auto panel = CCLayerColor::create({0, 0, 0, 180}, width, height);
                 if (panel) {
                     panel->setID("main-menu-plus-side-background"_spr);
                     panel->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
-                    panel->setPosition({x, y});
-                    parent->addChild(panel, 19);
+                    panel->setPosition({0.f, 0.f});
+                    sideMenu->addChild(panel, -2);
                 }
             } else {
                 background->setContentSize({width, height});
-                background->setPosition({x, y});
+                background->setPosition({0.f, 0.f});
                 background->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
             }
         } else if (background) {
@@ -140,16 +157,16 @@ public:
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         if (!isFromHide) {
-            scroll->setPosition({-width - 20.f, y});
+            sideMenu->setPosition({-width / 2.f - 20.f, y + height / 2.f});
         }
 
-        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{x, y});
+        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{x + width / 2.f, y + height / 2.f});
         CCActionInterval* action = nullptr;
         if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
         else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
         else action = CCEaseBackOut::create(move);
 
-        runMMPAnimation(scroll, action);
+        runMMPAnimation(sideMenu, action);
         return bottomMenu;
     }
 
@@ -160,13 +177,14 @@ public:
     }
 
     static void hide(CCNode* parent, int64_t speed) {
+        auto sideMenu = getSideMenu(parent);
         auto scroll = getScrollLayer(parent);
-        if (!scroll) return;
+        if (!sideMenu || !scroll) return;
 
         auto move = CCMoveTo::create(
             speed,
-            CCPoint{-scroll->getContentSize().width - 20.f, scroll->getPositionY()}
+            CCPoint{-scroll->getContentSize().width / 2.f - 20.f, sideMenu->getPositionY()}
         );
-        runMMPAnimation(scroll, CCEaseBackIn::create(move));
+        runMMPAnimation(sideMenu, CCEaseBackIn::create(move));
     }
 };

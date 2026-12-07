@@ -19,7 +19,7 @@ The side-menu implementation has been returned to the original Main Menu Plus de
 - Optional menu nodes are checked before use.
 - The social-menu option hides only known vanilla social controls, leaving unknown third-party children alone.
 
-The original PageMenu API is an explicit required dependency. Its availability and compatibility with the Geode 6.1 / GD 2.2091 build must be confirmed by CI and in-game testing before release.
+The required Pages API Continued v1.4.17 dependency declares support for Geometry Dash 2.2091 and Geode 6.0.0-beta.1. The fork still needs its own build and in-game regression tests.
 
 ## Compatibility test targets
 

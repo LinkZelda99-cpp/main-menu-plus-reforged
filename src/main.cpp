@@ -45,7 +45,7 @@ static void setExtraMenuVisibility(CCNode* parent, bool visible) {
         "mouse-gamepad-icon", "click-gamepad-icon",
         "mouse-gamepad-label", "click-gamepad-label",
         "main-menu-plus-scroll-layer", "main-menu-plus-side-background",
-        "main-menu-plus-scroll-up", "main-menu-plus-scroll-down"
+        "main-menu-plus-scroll-controls"
     };
 
     for (auto id : ids) {

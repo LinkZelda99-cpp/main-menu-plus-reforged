@@ -45,8 +45,8 @@
     },
     "btn-repos": {
       "default": false,
-      "name": "Bottom Menu Btn Reposition",
-      "description": "(Temporary) Repositions the mod info and mod settings button.",
+      "name": "Keep Bottom Menu Horizontal",
+      "description": "Keeps the menu in a horizontal row instead of using the vertical side layout. Use this if another mod expects the default bottom-menu arrangement.",
       "type": "bool"
     },
     "profbtnrepos": {

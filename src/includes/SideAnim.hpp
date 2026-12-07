@@ -138,6 +138,7 @@ public:
                     panel->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
                     panel->setPosition(panelPosition);
                     sideMenu->addChild(panel, -2);
+                    background = panel;
                 }
             } else {
                 background->setContentSize({width, height});
@@ -146,6 +147,7 @@ public:
             }
         } else if (background) {
             background->removeFromParentAndCleanup(true);
+            background = nullptr;
         }
 
         updateLayout(bottomMenu, scroll, config);

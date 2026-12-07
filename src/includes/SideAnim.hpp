@@ -32,7 +32,7 @@ class AnimateSide {
             if (auto button = bottomMenu->getChildByID(id)) {
                 Ref<CCNode> retainedButton = button;
                 button->removeFromParent();
-                sideMenu->addChild(retainedButton);
+                sideMenu->addChild(button);
             }
         }
 
@@ -40,7 +40,7 @@ class AnimateSide {
             return nullptr;
         }
 
-        sideMenu->setPosition({-99.f, 160.f});
+        sideMenu->setPosition({-99.f, 0.f});
         parent->addChild(sideMenu, bottomMenu->getZOrder() + 1);
 
         // Re-layout the remaining children without changing their parent or identity.
@@ -67,10 +67,13 @@ public:
         auto sideMenu = getOrCreateMenu(parent, bottomMenu);
         if (!sideMenu) return nullptr;
 
+        float sideY = winSize.height / 3.f;
+        if (sideMenu->getPositionY() == 0.f) sideMenu->setPositionY(sideY);
+
         float speedDiff = isFromHide ? 0.f : 0.5f;
         auto move = CCMoveTo::create(
             speed + speedDiff,
-            CCPoint{25.f, sideMenu->getPositionY()}
+            CCPoint{25.f, sideY}
         );
 
         CCActionInterval* action = nullptr;

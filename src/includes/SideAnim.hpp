@@ -64,8 +64,11 @@ protected:
     }
     bool other(CCNode* parent, bool reDashSupport) {
         if (!CCNode::init()) return false;
+        if (reDashSupport) return false;
 
         auto leftSideMenu = parent->getChildByID("side-menu");
+        if (!leftSideMenu) return false;
+
         static_cast<PageMenu*>(leftSideMenu)->setPaged(4, VERTICAL, 250);
         leftSideMenu->setContentSize({39.124, 212});
 

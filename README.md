@@ -31,6 +31,8 @@ The main-menu/UI combinations that deserve first-priority testing are QOLMod, Ec
 
 **Important:** this is a compatibility target list, not a claim that every combination has been runtime-tested. Builds and in-game tests are still required before calling the port stable.
 
+See [COMPATIBILITY.md](COMPATIBILITY.md) for the priority mod list and the runtime regression checklist.
+
 ## Build
 
 The GitHub Actions workflow builds Windows, macOS, iOS, Android 32-bit, and Android 64-bit packages using the Geode SDK version declared in `mod.json`.

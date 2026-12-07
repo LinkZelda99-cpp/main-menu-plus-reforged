@@ -19,8 +19,9 @@ It keeps the original menu-animation idea and focuses on making the implementati
 
 - Targets Geode v6.1.0 and Geometry Dash 2.2091.
 - Leaves Geode's shared `side-menu` extension point untouched.
-- Moves only known vanilla bottom-menu buttons into its own namespaced menu.
-- Leaves buttons added by other mods in `bottom-menu`.
+- Keeps every button under its original parent; the vertical layout is applied to `bottom-menu` in place.
+- Leaves Geode's shared `side-menu` extension point untouched.
+- Preserves third-party buttons and their `getChildByID` lookups instead of reparenting them.
 - Uses namespaced IDs for Main Menu Plus Reforged's own nodes.
 - Treats optional game menus and buttons as optional instead of assuming they exist.
 

@@ -81,18 +81,11 @@ public:
         return nullptr;
     }
 
-    static AnimateSide* doMisc(CCNode* parent, bool reDashSupport) {
-        if (!parent || reDashSupport) return nullptr;
+    static void doMisc(CCNode* parent, bool reDashSupport) {
+        if (!parent || reDashSupport) return;
         auto sideNode = parent->getChildByID("side-menu");
-        if (!sideNode) return nullptr;
-        auto ret = new AnimateSide();
-        if (!ret->CCNode::init()) {
-            delete ret;
-            return nullptr;
-        }
+        if (!sideNode) return;
         configurePaging(static_cast<PageMenu*>(sideNode));
-        ret->autorelease();
-        return ret;
     }
 
     static AnimateSide* hide(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport) {

@@ -3,6 +3,8 @@
 - Removed the Pages API dependency and stopped treating Geode's shared side-menu as a PageMenu.
 - Applies the vertical layout to the existing bottom-menu without reparenting its children.
 - Preserves other mods' menu-child lookups and leaves Geode's side-menu extension point untouched.
+- Re-runs layout after other MenuLayer hooks have had a chance to add buttons.
+- Replaces only MMP-owned animation actions and realigns Geode's controller hint.
 - Removed the obsolete More Games animation and setting, since GD 2.209 removed that menu.
 - Updated CI to build against the SDK version declared in mod.json.
 

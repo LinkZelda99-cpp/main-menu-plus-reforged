@@ -1,4 +1,3 @@
-
 #pragma once
 #include <Geode/Geode.hpp>
 #include <algorithm>
@@ -138,7 +137,6 @@ public:
         scroll->setPosition(panelPosition);
 
         auto background = sideMenu->getChildByID("main-menu-plus-side-background");
-
         if (config.background) {
             if (!background) {
                 auto panel = CCLayerColor::create({0, 0, 0, 180}, width, height);

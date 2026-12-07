@@ -106,8 +106,8 @@ public:
 
         auto scroll = getScrollLayer(parent);
         if (!scroll) {
-            // Host the panel under Geode's real side-menu node without replacing,
-            // resizing, or reparenting that shared extension point.
+            // Keep the scroll panel on MenuLayer itself. The shared side-menu
+            // node has its own ColumnLayout and must not manage this panel.
             scroll = geode::ScrollLayer::create({width, height}, config.mouseWheel, true);
             if (!scroll) return nullptr;
 
@@ -198,11 +198,21 @@ public:
         const std::string& slideType,
         bool isFromHide
     ) {
-        auto sideMenu = getSideMenu(parent);
-        if (!sideMenu) return;
+        if (!getSideMenu(parent)) return;
 
-        auto up = typeinfo_cast<CCMenuItemSpriteExtra*>(parent->getChildByID("main-menu-plus-scroll-up"));
-        auto down = typeinfo_cast<CCMenuItemSpriteExtra*>(parent->getChildByID("main-menu-plus-scroll-down"));
+        auto controls = typeinfo_cast<CCMenu*>(parent->getChildByID("main-menu-plus-scroll-controls"));
+        if (!controls) {
+            controls = CCMenu::create();
+            if (!controls) return;
+            controls->setID("main-menu-plus-scroll-controls"_spr);
+            controls->setAnchorPoint({0.f, 0.f});
+            controls->setPosition({0.f, 0.f});
+            controls->setContentSize(winSize);
+            parent->addChild(controls, 5);
+        }
+
+        auto up = typeinfo_cast<CCMenuItemSpriteExtra*>(controls->getChildByID("main-menu-plus-scroll-up"));
+        auto down = typeinfo_cast<CCMenuItemSpriteExtra*>(controls->getChildByID("main-menu-plus-scroll-down"));
 
         if (!config.showArrows) {
             if (up) up->removeFromParentAndCleanup(true);
@@ -218,7 +228,7 @@ public:
                 up = CCMenuItemSpriteExtra::create(sprite, target, upSelector);
                 if (up) {
                     up->setID("main-menu-plus-scroll-up"_spr);
-                    parent->addChild(up, 5);
+                    controls->addChild(up);
                 }
             }
         }
@@ -231,7 +241,7 @@ public:
                 down = CCMenuItemSpriteExtra::create(sprite, target, downSelector);
                 if (down) {
                     down->setID("main-menu-plus-scroll-down"_spr);
-                    parent->addChild(down, 5);
+                    controls->addChild(down);
                 }
             }
         }
@@ -285,11 +295,8 @@ public:
             runMMPAnimation(background, CCEaseBackIn::create(bgMove));
         }
 
-        for (auto id : {"main-menu-plus-scroll-up", "main-menu-plus-scroll-down"}) {
-            if (auto arrow = parent->getChildByID(id)) {
-                auto arrowMove = CCMoveTo::create(speed, hiddenPosition);
-                runMMPAnimation(arrow, CCEaseBackIn::create(arrowMove));
-            }
+        if (auto controls = parent->getChildByID("main-menu-plus-scroll-controls")) {
+            controls->setVisible(false);
         }
     }
 };

@@ -1,128 +1,287 @@
 #pragma once
 #include <Geode/Geode.hpp>
-#include <Geode/utils/cocos.hpp>
-#include <raydeeux.pages_api/include/PageMenu.h>
+#include <algorithm>
+#include <utility>
+#include <Geode/ui/ScrollLayer.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 
-class AnimateSide : public CCNode {
-protected:
-    bool init(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport, bool isFromHide) {
-        if (!CCNode::init()) return false;
-
-        if (reDashSupport || btnRepos) return false;
-
-        auto bottomMenu = parent->getChildByID("bottom-menu");
-        auto leftSideMenu = parent->getChildByID("side-menu");
-        if (!leftSideMenu || !bottomMenu) return false;
-
-        auto children = bottomMenu->getChildrenExt();
-        for (int i = children.size() - 1; i >= 0; i--) {
-            Ref child = children[i];
-            child->removeFromParent();
-            leftSideMenu->addChild(child);
-        }
-    
-        float spacing = 10.0f;
-        auto childrenCount = leftSideMenu->getChildrenCount();
-        float totalHeight = 0.0f;
-
-        for (auto child : leftSideMenu->getChildrenExt()) {
-            totalHeight += child->getContentSize().height * child->getScaleY();
-        }   
-        totalHeight += spacing * (childrenCount - 1);
-
-        float speedDiff = 0.f;
-
-        float startX = -99.0f;
-        float targetX = 25.0f;
-        auto yPos = 160.0f;
-
-        if (!isFromHide) {
-            speedDiff = 0.5f;
-        }
-
-        leftSideMenu->setPosition({startX, yPos});
-
-        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{targetX, yPos});
-
-        CCActionInterval* action = nullptr;
-
-        if (slideType == "Exponential Out") {
-            action = CCEaseExponentialOut::create(move);
-        }
-        else if (slideType == "Bounce Out") {
-            action = CCEaseBounceOut::create(move);
-        }
-        else {
-            action = CCEaseBackOut::create(move);
-        }
-
-        leftSideMenu->runAction(action);
-
-        return true;
-    }
-    bool other(CCNode* parent, bool reDashSupport) {
-        if (!CCNode::init()) return false;
-
-        auto leftSideMenu = parent->getChildByID("side-menu");
-        static_cast<PageMenu*>(leftSideMenu)->setPaged(4, VERTICAL, 250);
-        leftSideMenu->setContentSize({39.124, 212});
-
-        return true;
-    }
-    bool moveAway(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool reDashSupport, bool btnRepos) {
-        if (!CCNode::init()) return false;
-
-        if (reDashSupport || btnRepos) return false;
-
-        auto leftSideMenu = parent->getChildByID("side-menu");
-        if (!leftSideMenu) return false;
-
-        float targetX = -100.f;
-        auto yPos = 160.0f;
-
-        auto move = CCMoveTo::create(speed, CCPoint{targetX, yPos});
-
-        CCActionInterval* action = CCEaseBackIn::create(move);
-
-        leftSideMenu->runAction(action);
-
-        return true;
-    }
-
+class AnimateSide {
 public:
-    static AnimateSide *animate(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport, bool isFromHide) {
-        auto ret = new AnimateSide();
-        if (ret->init(parent, winSize, speed, slideType, btnRepos, reDashSupport, isFromHide)) {
-            ret->autorelease();
-            return ret;
-        }
+    struct Config {
+        float viewportWidth = 76.f;
+        float viewportHeight = 300.f;
+        float iconScale = 1.f;
+        float spacing = 8.f;
+        float leftOffset = 10.f;
+        float backgroundOpacity = 100.f;
+        bool mouseWheel = true;
+        bool background = false;
+        bool showArrows = true;
+    };
 
-        delete ret;
-        return nullptr;
+    static CCPoint toSideMenuSpace(CCNode* parent, CCMenu* sideMenu, const CCPoint& point) {
+        return sideMenu->convertToNodeSpace(parent->convertToWorldSpace(point));
     }
 
-    static AnimateSide *doMisc(CCNode* parent, bool reDashSupport) {
-        auto ret = new AnimateSide();
-        if (ret->other(parent, reDashSupport)) {
-            ret->autorelease();
-            return ret;
-        }
-
-        delete ret;
-        return nullptr;
+    static CCMenu* getSideMenu(CCNode* parent) {
+        if (!parent) return nullptr;
+        return typeinfo_cast<CCMenu*>(parent->getChildByID("side-menu"));
     }
 
-    static AnimateSide *hide(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport) {
-        auto ret = new AnimateSide();
-        if (ret->moveAway(parent, winSize, speed, slideType, reDashSupport, btnRepos)) {
-            ret->autorelease();
-            return ret;
+    static geode::ScrollLayer* getScrollLayer(CCNode* parent) {
+        auto sideMenu = getSideMenu(parent);
+        if (!sideMenu) return nullptr;
+        return typeinfo_cast<geode::ScrollLayer*>(sideMenu->getChildByID("main-menu-plus-scroll-layer"));
+    }
+
+    static float getContentHeight(CCMenu* menu, float spacing) {
+        if (!menu) return 50.f;
+
+        float height = 0.f;
+        size_t count = 0;
+        for (auto child : menu->getChildrenExt()) {
+            if (!child->isVisible()) continue;
+            height += child->getScaledContentSize().height;
+            ++count;
         }
 
-        delete ret;
+        if (count > 1) height += spacing * static_cast<float>(count - 1);
+        return std::max(height, 50.f);
+    }
 
-        return nullptr;
+    static void applyIconScale(CCMenu* menu, float scale) {
+        if (!menu) return;
+
+        for (auto child : menu->getChildrenExt()) {
+            auto original = typeinfo_cast<CCFloat*>(child->getUserObject("main-menu-plus-original-scale"));
+            if (!original) {
+                original = CCFloat::create(child->getScale());
+                child->setUserObject("main-menu-plus-original-scale", original);
+            }
+            child->setScale(original->getValue() * scale);
+        }
+    }
+
+    static void updateLayout(
+        CCMenu* bottomMenu,
+        geode::ScrollLayer* scroll,
+        const Config& config
+    ) {
+        if (!bottomMenu || !scroll) return;
+
+        applyIconScale(bottomMenu, config.iconScale);
+        bottomMenu->setLayout(ColumnLayout::create()->setGap(config.spacing));
+        bottomMenu->setContentSize({
+            config.viewportWidth,
+            getContentHeight(bottomMenu, config.spacing)
+        });
+        bottomMenu->updateLayout();
+
+        float contentHeight = std::max(config.viewportHeight, bottomMenu->getContentSize().height);
+        scroll->m_contentLayer->setContentSize({config.viewportWidth, contentHeight});
+        bottomMenu->setPosition({config.viewportWidth / 2.f, contentHeight / 2.f});
+        scroll->m_contentLayer->updateLayout();
+    }
+
+    static CCMenu* animate(
+        CCNode* parent,
+        CCMenu* bottomMenu,
+        const CCSize& winSize,
+        int64_t speed,
+        const std::string& slideType,
+        bool horizontalLayout,
+        bool reDashSupport,
+        const Config& config,
+        bool isFromHide
+    ) {
+        if (!parent || !bottomMenu || horizontalLayout || reDashSupport) return nullptr;
+
+        float width = std::clamp(config.viewportWidth, 56.f, 130.f);
+        float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
+        float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
+        float y = (winSize.height - height) / 2.f;
+
+        auto sideMenu = getSideMenu(parent);
+        if (!sideMenu) return nullptr;
+
+        auto scroll = getScrollLayer(parent);
+        if (!scroll) {
+            // Host the panel under Geode's real side-menu node without replacing,
+            // resizing, or reparenting that shared extension point.
+            scroll = geode::ScrollLayer::create({width, height}, config.mouseWheel, true);
+            if (!scroll) return nullptr;
+
+            scroll->setID("main-menu-plus-scroll-layer"_spr);
+            scroll->setPosition(toSideMenuSpace(parent, sideMenu, {x, y}));
+            scroll->setZOrder(-1);
+            scroll->enableTouchClipping(true);
+            scroll->enableScrollClipping(true);
+            scroll->setCancelTouchLimit(10.f);
+            scroll->setStealingTouches(true);
+            sideMenu->addChild(scroll);
+
+            // Keep the original bottom-menu object and all of its children intact.
+            bottomMenu->retain();
+            bottomMenu->removeFromParentAndCleanup(false);
+            scroll->m_contentLayer->addChild(bottomMenu);
+            bottomMenu->release();
+            bottomMenu->setAnchorPoint({0.5f, 0.5f});
+            bottomMenu->setID("bottom-menu");
+        }
+
+        auto panelPosition = toSideMenuSpace(parent, sideMenu, {x, y});
+        scroll->setContentSize({width, height});
+        scroll->enableScrollWheel(config.mouseWheel);
+        scroll->setPosition(panelPosition);
+
+        auto background = sideMenu->getChildByID("main-menu-plus-side-background");
+        if (config.background) {
+            if (!background) {
+                auto panel = CCLayerColor::create({0, 0, 0, 180}, width, height);
+                if (panel) {
+                    panel->setID("main-menu-plus-side-background"_spr);
+                    panel->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
+                    panel->setPosition(panelPosition);
+                    sideMenu->addChild(panel, -2);
+                    background = panel;
+                }
+            } else {
+                background->setContentSize({width, height});
+                background->setPosition(panelPosition);
+                background->setOpacity(static_cast<GLubyte>(std::clamp(config.backgroundOpacity, 0.f, 255.f)));
+            }
+        } else if (background) {
+            background->removeFromParentAndCleanup(true);
+            background = nullptr;
+        }
+
+        updateLayout(bottomMenu, scroll, config);
+
+        float speedDiff = isFromHide ? 0.f : 0.5f;
+        if (!isFromHide) {
+            scroll->setPosition({panelPosition.x - width - 20.f, panelPosition.y});
+            if (background) background->setPosition({panelPosition.x - width - 20.f, panelPosition.y});
+        }
+
+        auto move = CCMoveTo::create(speed + speedDiff, panelPosition);
+        CCActionInterval* action = nullptr;
+        if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
+        else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
+        else action = CCEaseBackOut::create(move);
+
+        runMMPAnimation(scroll, action);
+        if (config.background && background) {
+            auto bgMove = CCMoveTo::create(speed + speedDiff, panelPosition);
+            runMMPAnimation(background, bgMove);
+        }
+        return bottomMenu;
+    }
+
+    static void updateArrowButtons(
+        CCNode* parent,
+        CCObject* target,
+        SEL_MenuHandler upSelector,
+        SEL_MenuHandler downSelector,
+        const Config& config,
+        const CCSize& winSize,
+        int64_t speed,
+        const std::string& slideType,
+        bool isFromHide
+    ) {
+        auto sideMenu = getSideMenu(parent);
+        if (!sideMenu) return;
+
+        auto up = typeinfo_cast<CCMenuItemSpriteExtra*>(sideMenu->getChildByID("main-menu-plus-scroll-up"));
+        auto down = typeinfo_cast<CCMenuItemSpriteExtra*>(sideMenu->getChildByID("main-menu-plus-scroll-down"));
+
+        if (!config.showArrows) {
+            if (up) up->removeFromParentAndCleanup(true);
+            if (down) down->removeFromParentAndCleanup(true);
+            return;
+        }
+
+        if (!up) {
+            auto sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+            if (sprite) {
+                sprite->setRotation(90.f);
+                sprite->setScale(0.55f);
+                up = CCMenuItemSpriteExtra::create(sprite, target, upSelector);
+                if (up) {
+                    up->setID("main-menu-plus-scroll-up"_spr);
+                    sideMenu->addChild(up, 5);
+                }
+            }
+        }
+
+        if (!down) {
+            auto sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+            if (sprite) {
+                sprite->setRotation(270.f);
+                sprite->setScale(0.55f);
+                down = CCMenuItemSpriteExtra::create(sprite, target, downSelector);
+                if (down) {
+                    down->setID("main-menu-plus-scroll-down"_spr);
+                    sideMenu->addChild(down, 5);
+                }
+            }
+        }
+
+        float width = std::clamp(config.viewportWidth, 56.f, 130.f);
+        float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
+        float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
+        float y = (winSize.height - height) / 2.f;
+        auto panelPosition = toSideMenuSpace(parent, sideMenu, {x, y});
+        auto topPosition = toSideMenuSpace(parent, sideMenu, {x + width / 2.f, y + height + 12.f});
+        auto bottomPosition = toSideMenuSpace(parent, sideMenu, {x + width / 2.f, y - 12.f});
+
+        float speedDiff = isFromHide ? 0.f : 0.5f;
+        for (auto [button, destination] : {
+            std::pair{up, topPosition},
+            std::pair{down, bottomPosition}
+        }) {
+            if (!button) continue;
+            if (!isFromHide) {
+                button->setPosition({panelPosition.x - width - 20.f, destination.y});
+            }
+            auto move = CCMoveTo::create(speed + speedDiff, destination);
+            CCActionInterval* action = nullptr;
+            if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
+            else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
+            else action = CCEaseBackOut::create(move);
+            runMMPAnimation(button, action);
+        }
+    }
+
+    static void scrollBy(CCNode* parent, float amount) {
+        auto scroll = getScrollLayer(parent);
+        if (!scroll) return;
+        scroll->scrollToFromTop(std::max(0.f, scroll->getScrollFromTop() + amount));
+    }
+
+    static void hide(CCNode* parent, int64_t speed) {
+        auto sideMenu = getSideMenu(parent);
+        auto scroll = getScrollLayer(parent);
+        if (!sideMenu || !scroll) return;
+
+        auto hiddenPosition = CCPoint{
+            scroll->getPositionX() - scroll->getContentSize().width - 20.f,
+            scroll->getPositionY()
+        };
+        auto move = CCMoveTo::create(speed, hiddenPosition);
+        runMMPAnimation(scroll, CCEaseBackIn::create(move));
+
+        if (auto background = sideMenu->getChildByID("main-menu-plus-side-background")) {
+            auto bgMove = CCMoveTo::create(speed, hiddenPosition);
+            runMMPAnimation(background, CCEaseBackIn::create(bgMove));
+        }
+
+        for (auto id : {"main-menu-plus-scroll-up", "main-menu-plus-scroll-down"}) {
+            if (auto arrow = sideMenu->getChildByID(id)) {
+                auto arrowMove = CCMoveTo::create(speed, hiddenPosition);
+                runMMPAnimation(arrow, CCEaseBackIn::create(arrowMove));
+            }
+        }
     }
 };

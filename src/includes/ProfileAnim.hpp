@@ -1,5 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 
@@ -79,8 +80,8 @@ protected:
             uNAction = CCEaseBackOut::create(uNMove);
         }
 
-        profile->runAction(action);
-        userName->runAction(uNAction);
+        runMMPAnimation(profile, action);
+        runMMPAnimation(userName, uNAction);
 
         return true;
     }
@@ -119,8 +120,8 @@ protected:
            
         CCActionInterval* uNAction = CCEaseBackIn::create(uNMove);
 
-        profile->runAction(action);
-        userName->runAction(uNAction);
+        runMMPAnimation(profile, action);
+        runMMPAnimation(userName, uNAction);
 
         return true;
     }

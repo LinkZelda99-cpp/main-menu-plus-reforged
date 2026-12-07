@@ -1,5 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 
@@ -7,6 +8,7 @@ class AnimateLinks : public CCNode {
 protected:
     bool init(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool linksMenu, bool reDashSupport, bool btnRepos, bool isFromHide) {
         if (!CCNode::init()) return false;
+        if (!linksMenu) return false;
 
         float speedDiff = 0.f;
         if (!isFromHide) {
@@ -42,12 +44,13 @@ protected:
             action = CCEaseBackOut::create(move);
         }
 
-        links->runAction(action);
+        runMMPAnimation(links, action);
 
         return true;
     }
     bool moveAway(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool linksMenu, bool btnRepos) {
         if (!CCNode::init()) return false;
+        if (!linksMenu) return false;
 
         auto links = parent->getChildByID("social-media-menu");
         if (!links) return false;
@@ -59,7 +62,7 @@ protected:
 
         CCActionInterval* action = CCEaseBackIn::create(move);
 
-        links->runAction(action);
+        runMMPAnimation(links, action);
 
         return true;
     }

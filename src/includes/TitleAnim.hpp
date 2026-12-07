@@ -1,5 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 class AnimateTitle : public CCNode {
@@ -22,7 +23,7 @@ protected:
 
         CCActionInterval* action = CCEaseBackOut::create(move);
 
-        Logo->runAction(action);
+        runMMPAnimation(Logo, action);
 
         return true;
     }
@@ -37,7 +38,7 @@ protected:
 
         CCActionInterval* action = CCEaseBackIn::create(move);
 
-        Logo->runAction(action);
+        runMMPAnimation(Logo, action);
 
         return true;
     }

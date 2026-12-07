@@ -3,7 +3,7 @@
 - Removed the Pages API dependency and stopped using Geode's shared side-menu as if it were a PageMenu.
 - Created a namespaced menu for the vanilla bottom-menu buttons supported by the side animation.
 - Preserved mod-added bottom-menu children and Geode's side-menu extension point.
-- Added guards for the optional More Games button.
+- Removed the obsolete More Games animation and setting, since GD 2.209 removed that menu.
 - Updated CI to build against the SDK version declared in mod.json.
 
 # 1.8.0 (beta 2)

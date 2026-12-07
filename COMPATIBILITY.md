@@ -4,46 +4,49 @@ Main Menu Plus Reforged targets Geometry Dash 2.2091 and Geode 6.1.0.
 
 This fork uses the distinct ID `linkzelda99-cpp.main-menu-plus-reforged` and marks the original `bluescratch.main_menu_plus` mod as a breaking incompatibility. Do not enable both. Existing settings from the original ID are not automatically migrated.
 
-The goal is to coexist with mods that add buttons or UI to the main menu, not just avoid crashes.
+## Restored menu architecture
 
-## Compatibility safeguards
+The side-menu implementation has been returned to the original Main Menu Plus design:
 
-- MMP hosts a Geode `ScrollLayer` under the existing `side-menu` node and moves the original `bottom-menu` object into the scroll content; its vanilla and mod-added buttons remain children of that same `CCMenu`.
-- The scroll area clips its own content and can use touch/drag, mouse-wheel, clickable arrow-button, and configurable Up/Down keybind scrolling.
-- The original `bottom-menu` object, ID, and its direct child-button relationships are retained, rather than rebuilding or replacing its buttons. Its parent path changes because it becomes scroll content; mods that require `bottom-menu` to be a direct child of `MenuLayer` still need explicit testing.
-- MMP retains the original `side-menu` node and ID, adding its scroll panel as a child. Third-party children of `side-menu` are not reparented.
-- When the social-menu option is off, MMP hides only the six known vanilla social buttons. Other mods' children in `social-media-menu` remain visible.
-- MMP-owned nodes use namespaced IDs.
-- MMP requests last priority for `MenuLayer::init`, so other mods can add their buttons before the menu is moved; it also performs a deferred layout pass for late additions.
-- MMP replaces only its own tagged animation actions, rather than calling `stopAllActions` on shared game nodes.
-- ReDash is detected separately because it also modifies the main menu; MMP avoids applying its normal side-panel layout in that case.
+- The existing Geometry Dash `bottom-menu` and `side-menu` nodes are reused.
+- Direct children of `bottom-menu` are moved into the existing `PageMenu` in `side-menu`.
+- The original `PageMenu` paging setup is restored through the `raydeeux.pages_api` dependency.
+- The `bottom-menu` node itself remains attached to MenuLayer with its original ID. Buttons contributed by other mods before MMP's last-priority `MenuLayer::init` hook are included in the transfer.
+- Existing children already in `side-menu` are preserved; MMP adds the bottom-menu buttons rather than clearing the shared menu.
+- ReDash and the legacy bottom-button reposition option retain their original fallback behavior instead of forcing two competing menu-overhaul layouts together.
+- MMP-owned buttons and labels use namespaced IDs.
+- MMP replaces only its own tagged animation actions instead of stopping all actions on shared game nodes.
+- Optional menu nodes are checked before use.
+- The social-menu option hides only known vanilla social controls, leaving unknown third-party children alone.
 
-## Priority regression targets
+The original PageMenu API is an explicit required dependency. Its availability and compatibility with the Geode 6.1 / GD 2.2091 build must be confirmed by CI and in-game testing before release.
 
-These are targets to test, not a claim that the combinations have already passed runtime testing.
+## Compatibility test targets
 
-| Mod | Why it matters | Current status |
+These are regression targets, not a claim that every combination has passed:
+
+| Mod | Why it matters | Status |
 |---|---|---|
-| QOLMod | Popular all-in-one QoL menu; may add UI/buttons | Pending runtime test |
-| Eclipse Menu | Popular mod menu | Pending runtime test |
-| Prism Menu | Popular mod menu | Pending runtime test |
-| ReDash | Competing main-menu overhaul; has a special compatibility path | Pending runtime test |
-| Globed | Popular multiplayer mod; test menu integration | Pending runtime test |
-| Jukebox | Popular music mod; test any main-menu controls | Pending runtime test |
-| BetterInfo | Popular information/UI mod | Pending runtime test |
-| More Icons | Popular customization mod | Pending runtime test |
-| Custom Keybinds | Tests that MMP's keybind handling coexists with Geode's keybind system | Pending runtime test |
-| Node IDs | Required dependency for stable menu-node lookup | Build/runtime verification pending |
+| QOLMod | May add main-menu controls | Pending runtime test |
+| Eclipse Menu | Competing menu/UI changes | Pending runtime test |
+| Prism Menu | Competing menu/UI changes | Pending runtime test |
+| ReDash | Competing main-menu overhaul; special fallback retained | Pending runtime test |
+| Globed | Check general menu integration | Pending runtime test |
+| Jukebox | Check any main-menu controls | Pending runtime test |
+| BetterInfo | Check additional UI | Pending runtime test |
+| More Icons | Check customization UI | Pending runtime test |
+| Node IDs | Required for stable menu-node lookup | Build/runtime verification pending |
+| Pages API | Required for the restored PageMenu implementation | Build/runtime verification pending |
 
-## Manual test checklist
+## Manual regression checklist
 
-1. Build the mod against the Geode version declared in `mod.json`.
-2. Launch GD 2.2091 with Node IDs enabled.
-3. Confirm the vanilla achievements, settings, stats, and Newgrounds buttons still work in the scrollable side panel.
-4. Install each priority target individually, then test common combinations.
-5. Confirm buttons added by other mods to `bottom-menu` appear in the scroll area and remain clickable.
-6. Test mouse-wheel scrolling on/off, clickable arrows, Up/Down keybinds, drag scrolling, icon scale, spacing, panel dimensions, background opacity, horizontal fallback, and hide/show.
-7. Test the Geode button, settings-gamepad hint, social-menu option, and ReDash path.
-8. Repeat on Windows, macOS, Android 32-bit, Android 64-bit, and iOS where supported.
+1. Build against the Geode version declared in `mod.json`.
+2. Launch GD 2.2091 with Node IDs and Pages API enabled.
+3. Confirm achievements, settings, stats, Newgrounds, and other original bottom-menu buttons appear in the vertical side menu and remain clickable.
+4. Confirm the bottom-menu node remains present for other mods.
+5. Test a mod that adds a button to `bottom-menu` before MMP's MenuLayer hook completes.
+6. Test both ReDash and the bottom-button reposition fallback separately.
+7. Test hide/show, the News menu, More Games, profile, social buttons, and returning to the main menu.
+8. Test the priority compatibility targets individually before testing combinations.
 
 Do not mark a combination as supported until it has been built and tested on the relevant platform and game version.

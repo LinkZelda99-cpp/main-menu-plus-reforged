@@ -1,7 +1,7 @@
 #pragma once
 #include <Geode/Geode.hpp>
 #include <Geode/utils/cocos.hpp>
-#include <raydeeux.pages_api/include/PageMenu.h>
+#include <raydeeux.pages_api/PageMenu.h>
 
 using namespace geode::prelude;
 

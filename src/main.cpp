@@ -67,7 +67,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 		auto links = getChildByID("social-media-menu");
 
-		auto leftSideMenu = getChildByID("side-menu");
 
 
 		if (!linksMenu) {
@@ -129,7 +128,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, false);
 
 			AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, false);
-			AnimateSide::doMisc(this, reDashSupport);
+			auto leftSideMenu = getChildByID("animated-side-menu"_spr);
 
 			AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, false);
 
@@ -145,16 +144,18 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				);
 
 				if (modInfoBtn) {
-					modInfoBtn->setID("info-button"_spr);
+					modInfoBtn->setID("main-menu-plus-info-button"_spr);
 					if (btnRepos && !reDashSupport && bottomMenu) {
 						bottomMenu->addChild(modInfoBtn);
 					} else if (leftSideMenu) {
 						leftSideMenu->addChild(modInfoBtn);
+					} else if (bottomMenu) {
+						bottomMenu->addChild(modInfoBtn);
 					}
 
 					auto modInfoBtnText = CCLabelBMFont::create("?", "bigFont.fnt");
 					if (modInfoBtnText) {
-						modInfoBtnText->setID("btn-text"_spr);
+						modInfoBtnText->setID("main-menu-plus-info-label"_spr);
 						modInfoBtn->addChild(modInfoBtnText);
 						modInfoBtnText->setPosition({23.875, 25.500});
 					}
@@ -168,11 +169,13 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			);
 
 			if (modSettingsBtn) {
-				modSettingsBtn->setID("settings-button"_spr);
+				modSettingsBtn->setID("main-menu-plus-settings-button"_spr);
 				if (btnRepos && !reDashSupport && bottomMenu) {
 					bottomMenu->addChild(modSettingsBtn);
 				} else if (leftSideMenu) {
 					leftSideMenu->addChild(modSettingsBtn);
+				} else if (bottomMenu) {
+					bottomMenu->addChild(modSettingsBtn);
 				}
 			}
 
@@ -208,7 +211,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
 			AnimateGames::hide(this, winSize, speed, slideType, reDashSupport, moreGamesBtn);
 			AnimateCenter::hide(this, winSize, speed, slideType, reDashSupport);
-			AnimateSide::hide(this, winSize, speed, slideType, btnRepos, reDashSupport);
+			AnimateSide::hide(this, speed, btnRepos, reDashSupport);
 			AnimateProfile::hide(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos);
 			AnimateLinks::hide(this, winSize, speed, slideType, linksMenu, btnRepos);
 			AnimateBottom::hide(this, bottomMenu, winSize, speed, slideType);

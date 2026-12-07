@@ -38,7 +38,7 @@ protected:
 
         CCActionInterval* action = CCEaseBackIn::create(move);
 
-        Logo->runAction(action);
+        runMMPAnimation(Logo, action);
 
         return true;
     }

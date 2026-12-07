@@ -18,11 +18,11 @@ It keeps the original menu-animation idea and focuses on making the implementati
 ## Compatibility approach
 
 - Targets Geode v6.1.0 and Geometry Dash 2.2091.
-- Moves the original `bottom-menu` into a dedicated, clipped side-panel scroll area while keeping the original menu object and its child buttons together.
+- Hosts a clipped, scrollable panel inside Geode's existing `side-menu` node and moves the original `bottom-menu` object into its scroll content, keeping its button children together.
 - Includes buttons added to the bottom menu by other mods, not just the four vanilla buttons.
 - Uses Geode's `ScrollLayer` for touch/drag scrolling and optional mouse-wheel scrolling.
 - Supports configurable Up/Down keybinds, icon scale, spacing, viewport size, horizontal fallback, and an optional background.
-- Leaves Geode's separate `side-menu` extension point available to other mods.
+- Retains Geode's original `side-menu` node and ID; the MMP scroll panel is an added child rather than a replacement.
 - Uses namespaced IDs and MMP-only animation tags.
 - Treats optional game menus and buttons as optional instead of assuming they exist.
 

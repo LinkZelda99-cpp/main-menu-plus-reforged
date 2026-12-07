@@ -2,6 +2,7 @@
 - Hosted a scrollable side panel inside Geode's side-menu and moved the original bottom-menu object into its content, retaining the menu object and button-child relationships.
 - Added mouse-wheel scrolling, clickable up/down arrows, configurable Up/Down keybinds, arrow scroll distance, and drag scrolling.
 - Added customization for panel width/height/position, button scale/spacing, and optional background opacity.
+- Runs the menu transformation after other MenuLayer init hooks to collect their buttons first.
 - Kept the horizontal bottom-menu layout as an optional fallback.
 
 # 1.9.1

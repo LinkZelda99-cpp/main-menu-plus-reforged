@@ -237,8 +237,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				queueInMainThread([weakMenu, weakScroll, config, weakLayer = WeakRef(this)] {
 					if (auto menuNode = weakMenu.lock()) {
 						if (auto scrollNode = weakScroll.lock()) {
-							auto menu = typeinfo_cast<CCMenu*>(menuNode);
-							auto scroll = typeinfo_cast<geode::ScrollLayer*>(scrollNode);
+							auto menu = menuNode.data();
+							auto scroll = scrollNode.data();
 							AnimateSide::updateLayout(menu, scroll, config);
 							if (auto layer = weakLayer.lock()) {
 								if (auto settingsButton = menu->getChildByID("settings-button")) {

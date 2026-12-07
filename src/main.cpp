@@ -8,7 +8,6 @@
 #include "includes/SideAnim.hpp"
 #include "includes/ProfileAnim.hpp"
 #include "includes/RightAnim.hpp"
-#include "includes/GamesAnim.hpp"
 #include "includes/HideMenu.hpp"
 
 using namespace geode::prelude;
@@ -18,7 +17,6 @@ bool menusAreHidden = false;
 CCSize winSize;
 int64_t speed = 2;
 std::string slideType = "Back Out";
-bool moreGamesBtn = false;
 bool reDashSupport = false;
 bool btnRepos = false;
 bool profBtnRepos = false;
@@ -28,7 +26,6 @@ CCMenu* bottomMenu = nullptr;
 CCMenu* rightMenu = nullptr;
 float rightX = 0.f;
 float rightY = 0.f;
-float startPos = 0.f;
 
 class $modify(AnimMenuLayer, MenuLayer) {
 	bool init() override {
@@ -40,7 +37,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		winSize = CCDirector::sharedDirector()->getWinSize();
 		speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
 		slideType = Mod::get()->getSettingValue<std::string>("slide-type");
-		moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
 		btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
 		profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
 		infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
@@ -78,18 +74,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 		}
 
-		// More Games was removed in GD 2.209; it must be treated as optional.
-		auto moreGames = getChildByID("more-games-menu");
-		if (moreGames) {
-			startPos = moreGames->getPositionX();
-			if (!moreGamesBtn) {
-				moreGames->setVisible(false);
-				moreGames->setPosition({-1000, 1000});
-			}
-		} else {
-			moreGamesBtn = false;
-			startPos = 0.f;
-		}
 
 		rightMenu = static_cast<CCMenu*>(getChildByID("right-side-menu"));
 		if (rightMenu) {
@@ -136,7 +120,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 			AnimateRight::animate(this, winSize, speed, slideType, false, rightX, rightY);
 
-			AnimateGames::animate(this, winSize, speed, slideType, reDashSupport, moreGamesBtn, false, startPos);
 
 			if (!infoBtn) {
 				auto modInfoBtn = CCMenuItemSpriteExtra::create(
@@ -211,7 +194,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		menusAreHidden = !static_cast<CCMenuItemToggler*>(sender)->isToggled();
 		if (menusAreHidden) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
-			AnimateGames::hide(this, winSize, speed, slideType, reDashSupport, moreGamesBtn);
 			AnimateCenter::hide(this, winSize, speed, slideType, reDashSupport);
 			AnimateSide::hide(this, speed, btnRepos, reDashSupport);
 			AnimateProfile::hide(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos);
@@ -221,7 +203,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		}
 		else {
 			AnimateTitle::animate(this, winSize, speed, slideType, true);
-			AnimateGames::animate(this, winSize, speed, slideType, reDashSupport, moreGamesBtn, true, startPos);
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 			AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, true);
 			AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, true);

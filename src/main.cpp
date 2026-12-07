@@ -36,7 +36,14 @@ static void setExtraMenuVisibility(CCNode* parent, bool visible) {
     if (!parent) return;
 
     constexpr const char* ids[] = {
+        "main-title", "main-menu", "bottom-menu", "profile-menu",
+        "player-username", "social-media-menu", "right-side-menu",
         "news-menu", "close-menu", "top-right-menu", "side-menu",
+        "more-games-menu", "character-select-hint", "level-editor-hint",
+        "view-profile-hint", "play-gamepad-icon", "editor-gamepad-icon",
+        "icon-kit-gamepad-icon", "settings-gamepad-icon",
+        "mouse-gamepad-icon", "click-gamepad-icon",
+        "mouse-gamepad-label", "click-gamepad-label",
         "main-menu-plus-scroll-layer", "main-menu-plus-side-background",
         "main-menu-plus-scroll-up", "main-menu-plus-scroll-down"
     };

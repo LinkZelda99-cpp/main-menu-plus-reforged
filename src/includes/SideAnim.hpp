@@ -31,7 +31,14 @@ public:
     }
 
     static geode::ScrollLayer* getScrollLayer(CCNode* parent) {
+        if (!parent) return nullptr;
         return typeinfo_cast<geode::ScrollLayer*>(parent->getChildByID("main-menu-plus-scroll-layer"));
+    }
+
+    static CCMenu* getContentMenu(CCNode* parent) {
+        auto scroll = getScrollLayer(parent);
+        if (!scroll || !scroll->m_contentLayer) return nullptr;
+        return typeinfo_cast<CCMenu*>(scroll->m_contentLayer->getChildByID("main-menu-plus-content-menu"));
     }
 
     static float getContentHeight(CCMenu* menu, float spacing) {
@@ -63,23 +70,23 @@ public:
     }
 
     static void updateLayout(
-        CCMenu* bottomMenu,
+        CCMenu* contentMenu,
         geode::ScrollLayer* scroll,
         const Config& config
     ) {
-        if (!bottomMenu || !scroll) return;
+        if (!contentMenu || !scroll || !scroll->m_contentLayer) return;
 
-        applyIconScale(bottomMenu, config.iconScale);
-        bottomMenu->setLayout(ColumnLayout::create()->setGap(config.spacing));
-        bottomMenu->setContentSize({
+        applyIconScale(contentMenu, config.iconScale);
+        contentMenu->setLayout(ColumnLayout::create()->setGap(config.spacing));
+        contentMenu->setContentSize({
             config.viewportWidth,
-            getContentHeight(bottomMenu, config.spacing)
+            getContentHeight(contentMenu, config.spacing)
         });
-        bottomMenu->updateLayout();
+        contentMenu->updateLayout();
 
-        float contentHeight = std::max(config.viewportHeight, bottomMenu->getContentSize().height);
+        float contentHeight = std::max(config.viewportHeight, contentMenu->getContentSize().height);
         scroll->m_contentLayer->setContentSize({config.viewportWidth, contentHeight});
-        bottomMenu->setPosition({config.viewportWidth / 2.f, contentHeight / 2.f});
+        contentMenu->setPosition({config.viewportWidth / 2.f, contentHeight / 2.f});
         scroll->m_contentLayer->updateLayout();
     }
 
@@ -123,13 +130,26 @@ public:
             // lets that layout reposition the panel when arrows/buttons are added.
             parent->addChild(scroll, 1);
 
-            // Keep the original bottom-menu object and all of its children intact.
-            bottomMenu->retain();
-            bottomMenu->removeFromParentAndCleanup(false);
-            scroll->m_contentLayer->addChild(bottomMenu);
-            bottomMenu->release();
-            bottomMenu->setAnchorPoint({0.5f, 0.5f});
-            bottomMenu->setID("bottom-menu");
+        }
+
+        // Preserve Geode's original bottom-menu node on MenuLayer so other mods
+        // can still find it. Move its button nodes into our scroll content menu.
+        auto contentMenu = getContentMenu(parent);
+        if (!contentMenu) {
+            contentMenu = CCMenu::create();
+            if (!contentMenu) return nullptr;
+            contentMenu->setID("main-menu-plus-content-menu"_spr);
+            contentMenu->setAnchorPoint({0.5f, 0.5f});
+            scroll->m_contentLayer->addChild(contentMenu);
+        }
+
+        // Also pick up buttons added by other mods after the first layout pass.
+        auto originalChildren = bottomMenu->getChildrenExt();
+        for (auto child : originalChildren) {
+            child->retain();
+            child->removeFromParentAndCleanup(false);
+            contentMenu->addChild(child);
+            child->release();
         }
 
         auto panelPosition = CCPoint{x, y};
@@ -165,7 +185,7 @@ public:
             background = nullptr;
         }
 
-        updateLayout(bottomMenu, scroll, config);
+        updateLayout(contentMenu, scroll, config);
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         if (!isFromHide) {
@@ -184,7 +204,7 @@ public:
             auto bgMove = CCMoveTo::create(speed + speedDiff, panelPosition);
             runMMPAnimation(background, bgMove);
         }
-        return bottomMenu;
+        return contentMenu;
     }
 
     static void updateArrowButtons(

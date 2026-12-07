@@ -15,28 +15,36 @@ using namespace geode::prelude;
 
 
 bool menusAreHidden = false;
-CCSize winSize = CCDirector::sharedDirector()->getWinSize();
-int64_t speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
-std::string slideType = Mod::get()->getSettingValue<std::string>("slide-type");
-bool moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
-bool reDashSupport;
-bool btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
-bool profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
-bool infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
-bool linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
-CCMenu* bottomMenu;
-CCMenu* rightMenu;
-float rightX;
-float rightY;
-
-HideMenu* HideMenu::s_instance;
-float startPos;
+CCSize winSize;
+int64_t speed = 2;
+std::string slideType = "Back Out";
+bool moreGamesBtn = false;
+bool reDashSupport = false;
+bool btnRepos = false;
+bool profBtnRepos = false;
+bool infoBtn = false;
+bool linksMenu = false;
+CCMenu* bottomMenu = nullptr;
+CCMenu* rightMenu = nullptr;
+float rightX = 0.f;
+float rightY = 0.f;
+float startPos = 0.f;
 
 class $modify(AnimMenuLayer, MenuLayer) {
 	bool init() override {
 		if (!MenuLayer::init()) return false;
 
-		reDashSupport = Loader::get()->isModLoaded("ninxout.redash");;
+		// Resolve runtime state only after the game has initialized the menu.
+		winSize = CCDirector::sharedDirector()->getWinSize();
+		speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
+		slideType = Mod::get()->getSettingValue<std::string>("slide-type");
+		moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
+		btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
+		profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
+		infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
+		linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
+
+		reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
 		
 		if (reDashSupport) {
 			profBtnRepos = false;
@@ -50,9 +58,9 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		auto userName = getChildByID("player-username");
 		
 		// If the mod isnt enabled & linksMenu isnt on, do this
-		if(!linksMenu && !enable) {
-			profileMenu->setPositionY(profileY);
-			userName->setPositionY(profileY * 2 - 5.0f);
+		if (!linksMenu && !enable) {
+			if (profileMenu) profileMenu->setPositionY(profileY);
+			if (userName) userName->setPositionY(profileY * 2 - 5.0f);
 		}
 
 		auto links = getChildByID("social-media-menu");
@@ -67,35 +75,47 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 		}
 
+		// More Games was removed in GD 2.209; it must be treated as optional.
 		auto moreGames = getChildByID("more-games-menu");
-		startPos = moreGames->getPositionX();
-
-		if (!moreGamesBtn) {
-			moreGames->setVisible(false);
-			moreGames->setPosition({-1000, 1000});
+		if (moreGames) {
+			startPos = moreGames->getPositionX();
+			if (!moreGamesBtn) {
+				moreGames->setVisible(false);
+				moreGames->setPosition({-1000, 1000});
+			}
+		} else {
+			moreGamesBtn = false;
+			startPos = 0.f;
 		}
 
 		rightMenu = static_cast<CCMenu*>(getChildByID("right-side-menu"));
-		rightX = rightMenu->getPositionX();
-		rightY = rightMenu->getPositionY() - 20.f;
+		if (rightMenu) {
+			rightX = rightMenu->getPositionX();
+			rightY = rightMenu->getPositionY() - 20.f;
+		} else {
+			rightX = 0.f;
+			rightY = 0.f;
+		}
 
 		if (enable) {
 			bottomMenu = static_cast<CCMenu*>(getChildByID("bottom-menu"));
 
 			if (!reDashSupport) {
-				HideMenu::create(winSize, reDashSupport);
-				auto hideMenu = HideMenu::getHideMenu();
-				this->addChild(hideMenu);
-
-				auto hideBtn = CCMenuItemToggler::create(
-				CCSprite::createWithSpriteFrameName("hideBtn_001.png"),
-				CCSprite::create("MMP_showBtn_001.png"_spr),
-				this,
-				menu_selector(AnimMenuLayer::hideBtnClicked)
-				);
-				hideMenu->addChild(hideBtn);
-				hideBtn->setPosition({285, 176});
-				hideMenu->updateLayout();
+				auto hideMenu = HideMenu::create(winSize, reDashSupport);
+				if (hideMenu) {
+					this->addChild(hideMenu);
+					auto hideBtn = CCMenuItemToggler::create(
+						CCSprite::createWithSpriteFrameName("hideBtn_001.png"),
+						CCSprite::create("MMP_showBtn_001.png"_spr),
+						this,
+						menu_selector(AnimMenuLayer::hideBtnClicked)
+					);
+					if (hideBtn) {
+						hideMenu->addChild(hideBtn);
+						hideBtn->setPosition({285, 176});
+						hideMenu->updateLayout();
+					}
+				}
 			}
 
 			AnimateTitle::animate(this, winSize, speed, slideType, false);
@@ -154,8 +174,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				leftSideMenu->addChild(modSettingsBtn);
 			}
 
-			leftSideMenu->updateLayout();
-			bottomMenu->updateLayout();
+			if (leftSideMenu) leftSideMenu->updateLayout();
+			if (bottomMenu) bottomMenu->updateLayout();
 
 			geode::log::info("OMM: {}", reDashSupport);
 

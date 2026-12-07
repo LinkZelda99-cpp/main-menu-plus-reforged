@@ -142,6 +142,12 @@ public:
 
         }
 
+        if (!scroll || !scroll->m_contentLayer) {
+            geode::log::warn("MMP side layout failed: ScrollLayer has no content layer");
+            return nullptr;
+        }
+        scroll->setVisible(true);
+
         // Preserve Geode's original bottom-menu node on MenuLayer so other mods
         // can still find it. Move its button nodes into our scroll content menu.
         auto contentMenu = getContentMenu(parent);

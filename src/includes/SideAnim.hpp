@@ -1,5 +1,7 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include <algorithm>
+#include <utility>
 #include <Geode/ui/ScrollLayer.hpp>
 #include "AnimationUtils.hpp"
 

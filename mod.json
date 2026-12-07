@@ -255,6 +255,12 @@
         "arrow-step": 5
       },
       "enable-if": "scroll-with-arrow-keys"
+    },
+    "show-scroll-arrows": {
+      "type": "bool",
+      "default": true,
+      "name": "Show Scroll Arrows",
+      "description": "Show clickable up/down arrow buttons around the side menu."
     }
   },
   "links": {

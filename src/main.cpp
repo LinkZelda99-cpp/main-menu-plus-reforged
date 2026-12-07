@@ -315,7 +315,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		
 
 	void hideBtnClicked(CCObject* sender) {
-		menusAreHidden = !static_cast<CCMenuItemToggler*>(sender)->isToggled();
+		menusAreHidden = static_cast<CCMenuItemToggler*>(sender)->isToggled();
 		if (menusAreHidden) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
 			AnimateCenter::hide(this, winSize, speed, slideType, reDashSupport);

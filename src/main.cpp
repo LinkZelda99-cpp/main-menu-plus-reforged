@@ -32,6 +32,35 @@ float rightY = 0.f;
 
 void setActiveMenuLayer(CCNode* layer);
 
+static void setExtraMenuVisibility(CCNode* parent, bool visible) {
+    if (!parent) return;
+
+    constexpr const char* ids[] = {
+        "news-menu", "close-menu", "top-right-menu", "side-menu",
+        "main-menu-plus-scroll-layer", "main-menu-plus-side-background",
+        "main-menu-plus-scroll-up", "main-menu-plus-scroll-down"
+    };
+
+    for (auto id : ids) {
+        auto node = parent->getChildByID(id);
+        if (!node) continue;
+
+        if (!visible) {
+            if (!node->getUserObject("mmp-original-visibility")) {
+                node->setUserObject(
+                    "mmp-original-visibility",
+                    CCInteger::create(node->isVisible() ? 1 : 0)
+                );
+            }
+            node->setVisible(false);
+        } else if (auto original = typeinfo_cast<CCInteger*>(
+            node->getUserObject("mmp-original-visibility")
+        )) {
+            node->setVisible(original->getValue() != 0);
+        }
+    }
+}
+
 class $modify(AnimMenuLayer, MenuLayer) {
 	static void onModify(auto& self) {
 		if (!self.setHookPriority("MenuLayer::init", Priority::Last)) {
@@ -142,8 +171,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 					);
 					if (hideBtn) {
 						hideMenu->addChild(hideBtn);
-						hideBtn->setPosition({285, 176});
-						hideMenu->updateLayout();
+						hideBtn->setPosition({22.f, 22.f});
 					}
 				}
 			}
@@ -240,6 +268,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 			if (sideLayoutActive) {
 				AnimateSide::updateLayout(bottomMenu, AnimateSide::getScrollLayer(this), sideConfig);
+				if (leftSideMenu) leftSideMenu->updateLayout();
 			} else if (reDashSupport && leftSideMenu) {
 				leftSideMenu->updateLayout();
 			} else if (btnRepos && !reDashSupport && bottomMenu) {
@@ -291,8 +320,10 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateProfile::hide(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos);
 			AnimateLinks::hide(this, winSize, speed, slideType, linksMenu, btnRepos);
 			AnimateRight::hide(this, winSize, speed, slideType);
+			setExtraMenuVisibility(this, false);
 		}
 		else {
+			setExtraMenuVisibility(this, true);
 			AnimateTitle::animate(this, winSize, speed, slideType, true);
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 			if (sideLayoutActive) {

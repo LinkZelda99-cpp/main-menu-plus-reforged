@@ -22,6 +22,7 @@ bool btnRepos = false;
 bool profBtnRepos = false;
 bool infoBtn = false;
 bool linksMenu = false;
+bool sideLayoutActive = false;
 CCMenu* bottomMenu = nullptr;
 CCMenu* rightMenu = nullptr;
 float rightX = 0.f;
@@ -32,6 +33,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		if (!MenuLayer::init()) return false;
 
 		menusAreHidden = false;
+		sideLayoutActive = false;
 
 		// Resolve runtime state only after the game has initialized the menu.
 		winSize = CCDirector::sharedDirector()->getWinSize();
@@ -75,7 +77,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		}
 
 
-		rightMenu = static_cast<CCMenu*>(getChildByID("right-side-menu"));
+		rightMenu = typeinfo_cast<CCMenu*>(getChildByID("right-side-menu"));
 		if (rightMenu) {
 			rightX = rightMenu->getPositionX();
 			rightY = rightMenu->getPositionY() - 20.f;
@@ -85,7 +87,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		}
 
 		if (enable) {
-			bottomMenu = static_cast<CCMenu*>(getChildByID("bottom-menu"));
+			bottomMenu = typeinfo_cast<CCMenu*>(getChildByID("bottom-menu"));
 
 			if (!reDashSupport) {
 				auto hideMenu = HideMenu::create(winSize, reDashSupport);
@@ -109,12 +111,17 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 
-			AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, false);
+			if (btnRepos && !reDashSupport) {
+				AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, false);
+			}
 
 			AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, false);
 
-			AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, false);
-			auto leftSideMenu = getChildByID("animated-side-menu"_spr);
+			auto leftSideMenu = AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, false);
+			sideLayoutActive = leftSideMenu != nullptr;
+			if (!leftSideMenu && reDashSupport) {
+				leftSideMenu = typeinfo_cast<CCMenu*>(getChildByID("side-menu"));
+			}
 
 			AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, false);
 
@@ -164,8 +171,13 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				}
 			}
 
-			if (leftSideMenu) leftSideMenu->updateLayout();
-			if (bottomMenu) bottomMenu->updateLayout();
+			if (sideLayoutActive) {
+				AnimateSide::updateLayout(bottomMenu);
+			} else if (reDashSupport && leftSideMenu) {
+				leftSideMenu->updateLayout();
+			} else if (btnRepos && !reDashSupport && bottomMenu) {
+				bottomMenu->updateLayout();
+			}
 
 			geode::log::info("OMM: {}", reDashSupport);
 
@@ -195,19 +207,25 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		if (menusAreHidden) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
 			AnimateCenter::hide(this, winSize, speed, slideType, reDashSupport);
-			AnimateSide::hide(this, speed, btnRepos, reDashSupport);
+			if (sideLayoutActive) {
+				AnimateSide::hide(this, speed, btnRepos, reDashSupport);
+			} else if (btnRepos && !reDashSupport) {
+				AnimateBottom::hide(this, bottomMenu, winSize, speed, slideType);
+			}
 			AnimateProfile::hide(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos);
 			AnimateLinks::hide(this, winSize, speed, slideType, linksMenu, btnRepos);
-			AnimateBottom::hide(this, bottomMenu, winSize, speed, slideType);
 			AnimateRight::hide(this, winSize, speed, slideType);
 		}
 		else {
 			AnimateTitle::animate(this, winSize, speed, slideType, true);
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
-			AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, true);
+			if (sideLayoutActive) {
+				AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, true);
+			} else if (btnRepos && !reDashSupport) {
+				AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, true);
+			}
 			AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, true);
 			AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, true);
-			AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, true);
 			AnimateRight::animate(this, winSize, speed, slideType, true, rightX, rightY);
 		}
 	}

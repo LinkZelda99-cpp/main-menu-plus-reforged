@@ -101,15 +101,26 @@ public:
         const Config& config,
         bool isFromHide
     ) {
-        if (!parent || !bottomMenu || horizontalLayout || reDashSupport) return nullptr;
+        if (!parent || !bottomMenu) {
+            geode::log::warn(
+                "MMP side layout skipped: parent={}, bottom-menu={}",
+                parent != nullptr,
+                bottomMenu != nullptr
+            );
+            return nullptr;
+        }
+
+        // The side layout is the primary layout. Older versions skipped it when
+        // the legacy horizontal-layout setting or ReDash was enabled, leaving
+        // the vanilla bottom row untouched. The custom scroll panel is separate
+        // from Geode's side-menu extension point, so neither flag should disable it.
+        (void)horizontalLayout;
+        (void)reDashSupport;
 
         float width = std::clamp(config.viewportWidth, 56.f, 130.f);
         float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
         float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
         float y = (winSize.height - height) / 2.f;
-
-        auto sideMenu = getSideMenu(parent);
-        if (!sideMenu) return nullptr;
 
         auto scroll = getScrollLayer(parent);
         if (!scroll) {
@@ -218,7 +229,7 @@ public:
         const std::string& slideType,
         bool isFromHide
     ) {
-        if (!getSideMenu(parent)) return;
+        if (!parent) return;
 
         auto controls = typeinfo_cast<CCMenu*>(parent->getChildByID("main-menu-plus-scroll-controls"));
         if (!controls) {
@@ -299,9 +310,8 @@ public:
     }
 
     static void hide(CCNode* parent, int64_t speed) {
-        auto sideMenu = getSideMenu(parent);
         auto scroll = getScrollLayer(parent);
-        if (!sideMenu || !scroll) return;
+        if (!scroll) return;
 
         auto hiddenPosition = CCPoint{
             scroll->getPositionX() - scroll->getContentSize().width - 20.f,

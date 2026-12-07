@@ -114,13 +114,16 @@ public:
             if (!scroll) return nullptr;
 
             scroll->setID("main-menu-plus-scroll-layer"_spr);
-            scroll->setPosition(toSideMenuSpace(parent, sideMenu, {x, y}));
-            scroll->setZOrder(-1);
+            scroll->setPosition({x, y});
+            scroll->setZOrder(1);
             scroll->enableTouchClipping(true);
             scroll->enableScrollClipping(true);
             scroll->setCancelTouchLimit(10.f);
             scroll->setStealingTouches(true);
-            sideMenu->addChild(scroll);
+            // Keep the scroll view on MenuLayer itself. Geode's side-menu is a
+            // shared CCMenu with a ColumnLayout; putting the scroll view inside it
+            // lets that layout reposition the panel when arrows/buttons are added.
+            parent->addChild(scroll, 1);
 
             // Keep the original bottom-menu object and all of its children intact.
             bottomMenu->retain();
@@ -131,12 +134,12 @@ public:
             bottomMenu->setID("bottom-menu");
         }
 
-        auto panelPosition = toSideMenuSpace(parent, sideMenu, {x, y});
+        auto panelPosition = CCPoint{x, y};
         scroll->setContentSize({width, height});
         scroll->enableScrollWheel(config.mouseWheel);
         scroll->setPosition(panelPosition);
 
-        auto background = sideMenu->getChildByID("main-menu-plus-side-background");
+        auto background = parent->getChildByID("main-menu-plus-side-background");
         if (config.background) {
             if (!background) {
                 auto panel = CCLayerColor::create({0, 0, 0, 180}, width, height);
@@ -146,7 +149,7 @@ public:
                         std::clamp(config.backgroundOpacity, 0.f, 255.f)
                     ));
                     panel->setPosition(panelPosition);
-                    sideMenu->addChild(panel, -2);
+                    parent->addChild(panel, 0);
                     background = panel;
                 }
             } else {
@@ -200,8 +203,8 @@ public:
         auto sideMenu = getSideMenu(parent);
         if (!sideMenu) return;
 
-        auto up = typeinfo_cast<CCMenuItemSpriteExtra*>(sideMenu->getChildByID("main-menu-plus-scroll-up"));
-        auto down = typeinfo_cast<CCMenuItemSpriteExtra*>(sideMenu->getChildByID("main-menu-plus-scroll-down"));
+        auto up = typeinfo_cast<CCMenuItemSpriteExtra*>(parent->getChildByID("main-menu-plus-scroll-up"));
+        auto down = typeinfo_cast<CCMenuItemSpriteExtra*>(parent->getChildByID("main-menu-plus-scroll-down"));
 
         if (!config.showArrows) {
             if (up) up->removeFromParentAndCleanup(true);
@@ -217,7 +220,7 @@ public:
                 up = CCMenuItemSpriteExtra::create(sprite, target, upSelector);
                 if (up) {
                     up->setID("main-menu-plus-scroll-up"_spr);
-                    sideMenu->addChild(up, 5);
+                    parent->addChild(up, 5);
                 }
             }
         }
@@ -230,7 +233,7 @@ public:
                 down = CCMenuItemSpriteExtra::create(sprite, target, downSelector);
                 if (down) {
                     down->setID("main-menu-plus-scroll-down"_spr);
-                    sideMenu->addChild(down, 5);
+                    parent->addChild(down, 5);
                 }
             }
         }
@@ -239,9 +242,9 @@ public:
         float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
         float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
         float y = (winSize.height - height) / 2.f;
-        auto panelPosition = toSideMenuSpace(parent, sideMenu, {x, y});
-        auto topPosition = toSideMenuSpace(parent, sideMenu, {x + width / 2.f, y + height + 12.f});
-        auto bottomPosition = toSideMenuSpace(parent, sideMenu, {x + width / 2.f, y - 12.f});
+        auto panelPosition = CCPoint{x, y};
+        auto topPosition = CCPoint{x + width / 2.f, y + height + 12.f};
+        auto bottomPosition = CCPoint{x + width / 2.f, y - 12.f};
 
         float speedDiff = isFromHide ? 0.f : 0.5f;
         for (auto [button, destination] : {
@@ -279,13 +282,13 @@ public:
         auto move = CCMoveTo::create(speed, hiddenPosition);
         runMMPAnimation(scroll, CCEaseBackIn::create(move));
 
-        if (auto background = sideMenu->getChildByID("main-menu-plus-side-background")) {
+        if (auto background = parent->getChildByID("main-menu-plus-side-background")) {
             auto bgMove = CCMoveTo::create(speed, hiddenPosition);
             runMMPAnimation(background, CCEaseBackIn::create(bgMove));
         }
 
         for (auto id : {"main-menu-plus-scroll-up", "main-menu-plus-scroll-down"}) {
-            if (auto arrow = sideMenu->getChildByID(id)) {
+            if (auto arrow = parent->getChildByID(id)) {
                 auto arrowMove = CCMoveTo::create(speed, hiddenPosition);
                 runMMPAnimation(arrow, CCEaseBackIn::create(arrowMove));
             }

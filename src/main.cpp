@@ -251,7 +251,16 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				}
 			}
 
-			if (sideLayoutActive) AnimateSide::doMisc(this, reDashSupport);
+			if (sideLayoutActive) {
+				AnimateSide::doMisc(this, reDashSupport);
+				if (auto settingsButton = leftSideMenu->getChildByID("settings-button")) {
+					if (auto settingsHint = getChildByID("settings-gamepad-icon")) {
+						settingsHint->setPosition(
+							this->convertToNodeSpace(leftSideMenu->convertToWorldSpace(settingsButton->getPosition()))
+						);
+					}
+				}
+			}
 			if (leftSideMenu && !sideLayoutActive) leftSideMenu->updateLayout();
 			if (bottomMenu) bottomMenu->updateLayout();
 			}

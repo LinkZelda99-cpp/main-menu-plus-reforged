@@ -16,6 +16,7 @@ public:
         float backgroundOpacity = 100.f;
         bool mouseWheel = true;
         bool background = false;
+        bool showArrows = true;
     };
 
     static CCMenu* getSideMenu(CCNode* parent) {
@@ -172,6 +173,81 @@ public:
         return bottomMenu;
     }
 
+    static void updateArrowButtons(
+        CCNode* parent,
+        CCObject* target,
+        SEL_MenuHandler upSelector,
+        SEL_MenuHandler downSelector,
+        const Config& config,
+        const CCSize& winSize,
+        int64_t speed,
+        const std::string& slideType,
+        bool isFromHide
+    ) {
+        auto sideMenu = getSideMenu(parent);
+        if (!sideMenu) return;
+
+        auto up = typeinfo_cast<CCMenuItemSpriteExtra*>(sideMenu->getChildByID("main-menu-plus-scroll-up"));
+        auto down = typeinfo_cast<CCMenuItemSpriteExtra*>(sideMenu->getChildByID("main-menu-plus-scroll-down"));
+
+        if (!config.showArrows) {
+            if (up) up->removeFromParentAndCleanup(true);
+            if (down) down->removeFromParentAndCleanup(true);
+            return;
+        }
+
+        if (!up) {
+            auto sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+            if (sprite) {
+                sprite->setRotation(90.f);
+                sprite->setScale(0.55f);
+                up = CCMenuItemSpriteExtra::create(sprite, target, upSelector);
+                if (up) {
+                    up->setID("main-menu-plus-scroll-up"_spr);
+                    sideMenu->addChild(up, 5);
+                }
+            }
+        }
+
+        if (!down) {
+            auto sprite = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
+            if (sprite) {
+                sprite->setRotation(270.f);
+                sprite->setScale(0.55f);
+                down = CCMenuItemSpriteExtra::create(sprite, target, downSelector);
+                if (down) {
+                    down->setID("main-menu-plus-scroll-down"_spr);
+                    sideMenu->addChild(down, 5);
+                }
+            }
+        }
+
+        float width = std::clamp(config.viewportWidth, 56.f, 130.f);
+        float height = std::clamp(config.viewportHeight, 140.f, std::max(140.f, winSize.height - 80.f));
+        float x = std::clamp(config.leftOffset, 0.f, std::max(0.f, winSize.width - width));
+        float y = (winSize.height - height) / 2.f;
+        auto panelPosition = sideMenu->convertToNodeSpace({x, y});
+        auto topPosition = sideMenu->convertToNodeSpace({x + width / 2.f, y + height + 12.f});
+        auto bottomPosition = sideMenu->convertToNodeSpace({x + width / 2.f, y - 12.f});
+
+        float speedDiff = isFromHide ? 0.f : 0.5f;
+        for (auto [button, destination] : {
+            std::pair{up, topPosition},
+            std::pair{down, bottomPosition}
+        }) {
+            if (!button) continue;
+            if (!isFromHide) {
+                button->setPosition({panelPosition.x - width - 20.f, destination.y});
+            }
+            auto move = CCMoveTo::create(speed + speedDiff, destination);
+            CCActionInterval* action = nullptr;
+            if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
+            else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
+            else action = CCEaseBackOut::create(move);
+            runMMPAnimation(button, action);
+        }
+    }
+
     static void scrollBy(CCNode* parent, float amount) {
         auto scroll = getScrollLayer(parent);
         if (!scroll) return;
@@ -193,6 +269,13 @@ public:
         if (auto background = sideMenu->getChildByID("main-menu-plus-side-background")) {
             auto bgMove = CCMoveTo::create(speed, hiddenPosition);
             runMMPAnimation(background, CCEaseBackIn::create(bgMove));
+        }
+
+        for (auto id : {"main-menu-plus-scroll-up", "main-menu-plus-scroll-down"}) {
+            if (auto arrow = sideMenu->getChildByID(id)) {
+                auto arrowMove = CCMoveTo::create(speed, hiddenPosition);
+                runMMPAnimation(arrow, CCEaseBackIn::create(arrowMove));
+            }
         }
     }
 };

@@ -31,9 +31,7 @@ public:
     }
 
     static geode::ScrollLayer* getScrollLayer(CCNode* parent) {
-        auto sideMenu = getSideMenu(parent);
-        if (!sideMenu) return nullptr;
-        return typeinfo_cast<geode::ScrollLayer*>(sideMenu->getChildByID("main-menu-plus-scroll-layer"));
+        return typeinfo_cast<geode::ScrollLayer*>(parent->getChildByID("main-menu-plus-scroll-layer"));
     }
 
     static float getContentHeight(CCMenu* menu, float spacing) {

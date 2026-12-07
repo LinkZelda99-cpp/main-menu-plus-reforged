@@ -18,7 +18,7 @@ It keeps the original menu-animation idea and focuses on making the implementati
 ## Compatibility approach
 
 - Targets Geode v6.1.0 and Geometry Dash 2.2091.
-- Leaves Geode's shared `side-menu` extension point untouched.
+- Leaves Geode's shared `side-menu` extension point alone in normal mode; the ReDash fallback only adds MMP's own utility buttons there.
 - Keeps every button under its original parent; the vertical layout is applied to `bottom-menu` in place.
 - Leaves Geode's shared `side-menu` extension point untouched.
 - Preserves third-party buttons and their `getChildByID` lookups instead of reparenting them.

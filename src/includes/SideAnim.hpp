@@ -150,6 +150,7 @@ public:
             contentMenu->addChild(child);
             child->release();
         }
+        bottomMenu->setVisible(false);
 
         auto panelPosition = CCPoint{x, y};
         scroll->setContentSize({width, height});

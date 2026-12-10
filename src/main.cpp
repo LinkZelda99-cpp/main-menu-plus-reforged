@@ -66,6 +66,149 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		float startPos = 0.f;
 	};
 
+	void applyDeferredLayout(float) {
+		m_fields->winSize = CCDirector::sharedDirector()->getWinSize();
+		m_fields->speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
+		m_fields->slideType = Mod::get()->getSettingValue<std::string>("slide-type");
+		m_fields->btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
+		m_fields->moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
+		m_fields->profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
+		m_fields->infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
+		m_fields->linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
+		m_fields->reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
+		if (m_fields->reDashSupport) m_fields->profBtnRepos = false;
+
+		const bool enable = Mod::get()->getSettingValue<bool>("enable-mod");
+		if (!enable) return;
+
+		const auto winSize = m_fields->winSize;
+		const auto speed = m_fields->speed;
+		const auto& slideType = m_fields->slideType;
+		const bool reDashSupport = m_fields->reDashSupport;
+		const bool btnRepos = m_fields->btnRepos;
+		const bool moreGamesBtn = m_fields->moreGamesBtn;
+		const bool linksMenu = m_fields->linksMenu;
+		const bool profBtnRepos = m_fields->profBtnRepos;
+		const bool infoBtn = m_fields->infoBtn;
+
+		log::info("MMP deferred layout pass: enable={}, ReDash={}", enable, reDashSupport);
+
+		if (!reDashSupport) {
+			if (!getChildByID("hide-menu"_spr)) {
+				auto hideMenu = HideMenu::create(winSize, reDashSupport);
+				if (hideMenu) {
+					this->addChild(hideMenu);
+					auto hideBtn = CCMenuItemToggler::create(
+						CCSprite::createWithSpriteFrameName("hideBtn_001.png"),
+						CCSprite::create("MMP_showBtn_001.png"_spr),
+						this,
+						menu_selector(AnimMenuLayer::hideBtnClicked)
+					);
+					if (hideBtn) {
+						hideMenu->addChild(hideBtn);
+						hideBtn->setPosition({22.f, 22.f});
+					}
+				}
+			}
+		}
+
+		auto bottomMenu = typeinfo_cast<CCMenu*>(getChildByID("bottom-menu"));
+		auto sideNode = getChildByID("side-menu");
+		bool sideLayoutActive = false;
+
+		if (!reDashSupport && !btnRepos && bottomMenu && sideNode) {
+			auto sideMenuNode = typeinfo_cast<CCMenu*>(sideNode);
+			if (sideMenuNode) {
+				auto sideMenu = static_cast<PageMenu*>(sideMenuNode);
+				auto children = bottomMenu->getChildrenExt();
+				for (auto child : children) {
+					child->retain();
+					child->removeFromParentAndCleanup(false);
+					sideMenu->addChild(child);
+					child->release();
+				}
+
+				sideMenu->setContentSize({
+					mmpScaleX(winSize, 39.124f),
+					mmpScaleY(winSize, 212.f)
+				});
+				sideMenu->setVisible(true);
+				sideMenu->setPosition({
+					mmpScaleX(winSize, 25.f),
+					winSize.height / 2.f
+				});
+				AnimateSide::configurePaging(sideMenu);
+				bottomMenu->setVisible(false);
+				sideLayoutActive = true;
+			}
+		}
+		m_fields->sideLayoutActive = sideLayoutActive;
+
+		if (!infoBtn && !getChildByID("main-menu-plus-info-button"_spr)) {
+			auto modInfoBtn = CCMenuItemSpriteExtra::create(
+				CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png"),
+				this,
+				menu_selector(AnimMenuLayer::modInfoBtnClicked)
+			);
+			if (modInfoBtn) {
+				modInfoBtn->setID("main-menu-plus-info-button"_spr);
+				if ((btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu) {
+					bottomMenu->addChild(modInfoBtn);
+				} else if (sideNode) {
+					sideNode->addChild(modInfoBtn);
+				}
+				auto modInfoBtnText = CCLabelBMFont::create("?", "bigFont.fnt");
+				if (modInfoBtnText) {
+					modInfoBtnText->setID("main-menu-plus-info-label"_spr);
+					modInfoBtn->addChild(modInfoBtnText);
+					modInfoBtnText->setPosition({23.875f, 25.500f});
+				}
+			}
+		}
+
+		if (!getChildByID("main-menu-plus-settings-button"_spr)) {
+			auto modSettingsBtn = CCMenuItemSpriteExtra::create(
+				CCSprite::createWithSpriteFrameName("accountBtn_settings_001.png"),
+				this,
+				menu_selector(AnimMenuLayer::modSettingsBtnClicked)
+			);
+			if (modSettingsBtn) {
+				modSettingsBtn->setID("main-menu-plus-settings-button"_spr);
+				if ((btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu) {
+					bottomMenu->addChild(modSettingsBtn);
+				} else if (sideNode) {
+					sideNode->addChild(modSettingsBtn);
+				}
+			}
+		}
+
+		if (sideLayoutActive) {
+			AnimateSide::configurePaging(static_cast<PageMenu*>(typeinfo_cast<CCMenu*>(sideNode)));
+			bottomMenu->setVisible(false);
+		} else if (bottomMenu) {
+			bottomMenu->setVisible(true);
+		}
+
+		AnimateTitle::animate(this, winSize, speed, slideType, true);
+		AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
+		AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, true);
+		AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, true);
+		AnimateRight::animate(this, winSize, speed, slideType, true, m_fields->rightX, m_fields->rightY);
+		AnimateGames::animate(this, winSize, speed, slideType, reDashSupport, moreGamesBtn, true, m_fields->startPos);
+		setExtraMenuVisibility(this, true);
+	}
+
+	void onEnter() override {
+		MenuLayer::onEnter();
+		this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.05f);
+		this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.25f);
+	}
+
+	void onEnterTransitionDidFinish() override {
+		MenuLayer::onEnterTransitionDidFinish();
+		this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.10f);
+	}
+
 	static void onModify(auto& self) {
 		if (!self.setHookPriority("MenuLayer::init", Priority::Last)) {
 			log::warn("Could not set Main Menu Plus Reforged's MenuLayer hook to last priority");
@@ -278,6 +421,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 
 			geode::log::info("OMM: {}", reDashSupport);
+			this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.05f);
+			this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.25f);
 		return true;
 
 	}
@@ -310,7 +455,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		const auto rightX = m_fields->rightX;
 		const auto rightY = m_fields->rightY;
 		const auto startPos = m_fields->startPos;
-		const bool menusAreHidden = static_cast<CCMenuItemToggler*>(sender)->isToggled();
+		const bool menusAreHidden = !static_cast<CCMenuItemToggler*>(sender)->isToggled();
 		if (menusAreHidden) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
 			AnimateGames::hide(this, winSize, speed, slideType, reDashSupport, moreGamesBtn);

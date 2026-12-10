@@ -91,6 +91,19 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		const bool profBtnRepos = m_fields->profBtnRepos;
 		const bool infoBtn = m_fields->infoBtn;
 
+		auto bottomMenuForLog = typeinfo_cast<CCMenu*>(getChildByID("bottom-menu"));
+		auto sideNodeForLog = getChildByID("side-menu");
+		log::info(
+			"MMP deferred layout pass: enable={}, ReDash={}, bottom={}, side={}, bottomChildren={}, sideChildren={}, hide={}",
+			enable,
+			reDashSupport,
+			bottomMenuForLog != nullptr,
+			sideNodeForLog != nullptr,
+			bottomMenuForLog ? bottomMenuForLog->getChildrenCount() : 0,
+			sideNodeForLog ? sideNodeForLog->getChildrenCount() : 0,
+			getChildByID("hide-menu"_spr) != nullptr
+		);
+
 		log::info("MMP deferred layout pass: enable={}, ReDash={}", enable, reDashSupport);
 
 		if (!reDashSupport) {
@@ -140,6 +153,11 @@ class $modify(AnimMenuLayer, MenuLayer) {
 				AnimateSide::configurePaging(sideMenu);
 				bottomMenu->setVisible(false);
 				sideLayoutActive = true;
+				log::info(
+					"MMP transferred bottom buttons: bottomChildren={}, sideChildren={}",
+					bottomMenu->getChildrenCount(),
+					sideMenu->getChildrenCount()
+				);
 			}
 		}
 		m_fields->sideLayoutActive = sideLayoutActive;
@@ -500,3 +518,35 @@ class $modify(AnimMenuLayer, MenuLayer) {
 	}
 
 };
+
+static AnimMenuLayer* findAnimMenuLayer(CCNode* node) {
+	if (!node) return nullptr;
+	if (auto menu = typeinfo_cast<MenuLayer*>(node)) {
+		return static_cast<AnimMenuLayer*>(menu);
+	}
+	if (auto children = node->getChildren()) {
+		for (auto child : CCArrayExt<CCNode*>(children)) {
+			if (auto menu = findAnimMenuLayer(child)) return menu;
+		}
+	}
+	return nullptr;
+}
+
+$on_game(Loaded) {
+	queueInMainThread([] {
+		auto scene = CCDirector::sharedDirector()->getRunningScene();
+		auto menu = findAnimMenuLayer(scene);
+		if (!menu) {
+			log::warn("MMP Loaded event could not find MenuLayer");
+			return;
+		}
+
+		log::info("MMP Loaded event applying MenuLayer layout");
+		menu->applyDeferredLayout(0.f);
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.05f);
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.25f);
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.50f);
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 1.00f);
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 2.00f);
+	});
+}

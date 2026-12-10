@@ -1,5 +1,6 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
 
@@ -12,7 +13,10 @@ protected:
         this->setZOrder(99);
         this->setContentSize({44.f, 44.f});
         this->setID("hide-menu"_spr);
-        this->setPosition({winSize.width / 2, winSize.height - 30.f});
+        this->setPosition({
+            winSize.width / 2,
+            winSize.height - mmpScaleY(winSize, 30.f)
+        });
 
         return true;
     }

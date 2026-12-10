@@ -1,7 +1,7 @@
 #pragma once
 #include <Geode/Geode.hpp>
 #include <Geode/utils/cocos.hpp>
-#include <raydeeux.pages_api/include/PageMenu.h>
+#include <raydeeux.pages_api/PageMenu.h>
 #include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
@@ -19,7 +19,12 @@ protected:
             return false;
         }
 
-        auto sideMenu = static_cast<PageMenu*>(sideNode);
+        auto sideMenuNode = typeinfo_cast<CCMenu*>(sideNode);
+        if (!sideMenuNode) {
+            log::warn("MMP side layout unavailable: side-menu is not a CCMenu");
+            return false;
+        }
+        auto sideMenu = static_cast<PageMenu*>(sideMenuNode);
 
         // Move every direct child, including buttons contributed by other mods.
         // Keep bottom-menu itself in MenuLayer so other mods can still resolve its ID.
@@ -31,10 +36,13 @@ protected:
             child->release();
         }
 
-        configurePaging(sideMenu);
+        sideMenu->setContentSize({
+            mmpScaleX(winSize, 39.124f),
+            mmpScaleY(winSize, 212.f)
+        });
 
-        const float startX = -99.f;
-        const float targetX = 25.f;
+        const float startX = -sideMenu->getScaledContentSize().width;
+        const float targetX = mmpScaleX(winSize, 25.f);
         const float targetY = winSize.height / 2.f;
         const float speedDiff = isFromHide ? 0.f : 0.5f;
 
@@ -57,8 +65,13 @@ protected:
         auto sideNode = parent->getChildByID("side-menu");
         if (!sideNode) return false;
 
-        auto sideMenu = static_cast<PageMenu*>(sideNode);
-        auto move = CCMoveTo::create(speed, {-100.f, winSize.height / 2.f});
+        auto sideMenuNode = typeinfo_cast<CCMenu*>(sideNode);
+        if (!sideMenuNode) return false;
+        auto sideMenu = static_cast<PageMenu*>(sideMenuNode);
+        auto move = CCMoveTo::create(
+            speed,
+            {-sideMenu->getScaledContentSize().width, winSize.height / 2.f}
+        );
         runMMPAnimation(sideMenu, CCEaseBackIn::create(move));
         return true;
     }
@@ -66,9 +79,8 @@ protected:
 public:
     static void configurePaging(PageMenu* sideMenu) {
         if (!sideMenu) return;
-        sideMenu->setPaged(4, VERTICAL, 250);
-        sideMenu->setContentSize({39.124f, 212.f});
-        sideMenu->updateLayout();
+        const auto winSize = CCDirector::sharedDirector()->getWinSize();
+        sideMenu->setPaged(4, VERTICAL, mmpScaleY(winSize, 250.f));
     }
 
     static AnimateSide* animate(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport, bool isFromHide) {
@@ -85,7 +97,11 @@ public:
         if (!parent || reDashSupport) return;
         auto sideNode = parent->getChildByID("side-menu");
         if (!sideNode) return;
-        configurePaging(static_cast<PageMenu*>(sideNode));
+        if (auto sideMenuNode = typeinfo_cast<CCMenu*>(sideNode)) {
+            configurePaging(static_cast<PageMenu*>(sideMenuNode));
+        } else {
+            log::warn("MMP side layout unavailable: side-menu is not a CCMenu");
+        }
     }
 
     static AnimateSide* hide(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport) {

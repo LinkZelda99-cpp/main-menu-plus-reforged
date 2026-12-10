@@ -1,7 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/GeodeUI.hpp>
 #include <Geode/modify/MenuLayer.hpp>
-#include <Geode/modify/IDManager.hpp>
 #include "includes/TitleAnim.hpp"
 #include "includes/CenterAnim.hpp"
 #include "includes/BottomAnim.hpp"
@@ -15,23 +14,6 @@
 using namespace geode::prelude;
 
 
-bool menusAreHidden = false;
-CCSize winSize;
-int64_t speed = 2;
-std::string slideType = "Back Out";
-bool reDashSupport = false;
-bool btnRepos = false;
-bool profBtnRepos = false;
-bool infoBtn = false;
-bool linksMenu = false;
-bool sideLayoutActive = false;
-bool moreGamesBtn = false;
-CCMenu* bottomMenu = nullptr;
-CCMenu* rightMenu = nullptr;
-float rightX = 0.f;
-float rightY = 0.f;
-float startPos = 0.f;
-
 static void setExtraMenuVisibility(CCNode* parent, bool visible) {
     if (!parent) return;
 
@@ -39,6 +21,7 @@ static void setExtraMenuVisibility(CCNode* parent, bool visible) {
         "main-title", "main-menu", "bottom-menu", "profile-menu",
         "player-username", "social-media-menu", "right-side-menu",
         "news-menu", "close-menu", "top-right-menu", "side-menu",
+        "side-menu-navigation-menu",
         "more-games-menu", "character-select-hint", "level-editor-hint",
         "view-profile-hint", "play-gamepad-icon", "editor-gamepad-icon",
         "icon-kit-gamepad-icon", "settings-gamepad-icon",
@@ -67,6 +50,22 @@ static void setExtraMenuVisibility(CCNode* parent, bool visible) {
 }
 
 class $modify(AnimMenuLayer, MenuLayer) {
+	struct Fields {
+		CCSize winSize;
+		int64_t speed = 2;
+		std::string slideType = "Back Out";
+		bool reDashSupport = false;
+		bool btnRepos = false;
+		bool profBtnRepos = false;
+		bool infoBtn = false;
+		bool linksMenu = false;
+		bool sideLayoutActive = false;
+		bool moreGamesBtn = false;
+		float rightX = 0.f;
+		float rightY = 0.f;
+		float startPos = 0.f;
+	};
+
 	static void onModify(auto& self) {
 		if (!self.setHookPriority("MenuLayer::init", Priority::Last)) {
 			log::warn("Could not set Main Menu Plus Reforged's MenuLayer hook to last priority");
@@ -75,6 +74,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 	bool init() override {
 		if (!MenuLayer::init()) return false;
+		m_fields->sideLayoutActive = false;
 
 		// Geode 6 provides MenuLayer node IDs before this hook runs.
 		// Do not register the same IDs a second time; only inspect the nodes below.
@@ -82,30 +82,36 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			getChildByID("side-menu") != nullptr;
 
 
-		bottomMenu = nullptr;
-		rightMenu = nullptr;
-		rightX = 0.f;
-		rightY = 0.f;
-		menusAreHidden = false;
-		sideLayoutActive = false;
-
 		// Resolve runtime state only after the game has initialized the menu.
-		winSize = CCDirector::sharedDirector()->getWinSize();
-		speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
-		slideType = Mod::get()->getSettingValue<std::string>("slide-type");
-		btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
-		moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
-		profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
-		infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
-		linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
+		m_fields->winSize = CCDirector::sharedDirector()->getWinSize();
+		m_fields->speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
+		m_fields->slideType = Mod::get()->getSettingValue<std::string>("slide-type");
+		m_fields->btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
+		m_fields->moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
+		m_fields->profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
+		m_fields->infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
+		m_fields->linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
 
-		reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
+		m_fields->reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
 		
-		if (reDashSupport) {
-			profBtnRepos = false;
+		if (m_fields->reDashSupport) {
+			m_fields->profBtnRepos = false;
 		} // To prevent whatever happens with these 2 combined
 
 		bool enable = Mod::get()->getSettingValue<bool>("enable-mod");
+		const auto winSize = m_fields->winSize;
+		const auto speed = m_fields->speed;
+		const auto& slideType = m_fields->slideType;
+		const auto btnRepos = m_fields->btnRepos;
+		const auto moreGamesBtn = m_fields->moreGamesBtn;
+		const auto profBtnRepos = m_fields->profBtnRepos;
+		const auto infoBtn = m_fields->infoBtn;
+		const auto linksMenu = m_fields->linksMenu;
+		const auto reDashSupport = m_fields->reDashSupport;
+		float startPos = 0.f;
+		float rightX = 0.f;
+		float rightY = 0.f;
+		bool sideLayoutActive = false;
 
 		log::info(
 			"MMP Reforged: IDs provided={}, bottom-menu={}, side-menu={}, enabled={}, horizontal={}, ReDash={}",
@@ -118,14 +124,14 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		);
 
 		// Needed for the mod to work even if its disabled with the toggle
-		float profileY = 45.0f;
+		float profileY = mmpScaleY(winSize, 45.f);
 		auto profileMenu = getChildByID("profile-menu");
 		auto userName = getChildByID("player-username");
 		
 		// If the mod isnt enabled & linksMenu isnt on, do this
 		if (!linksMenu && !enable) {
 			if (profileMenu) profileMenu->setPositionY(profileY);
-			if (userName) userName->setPositionY(profileY * 2 - 5.0f);
+			if (userName) userName->setPositionY(mmpScaleY(winSize, 85.f));
 		}
 
 		auto links = getChildByID("social-media-menu");
@@ -135,7 +141,10 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			startPos = moreGames->getPositionX();
 			if (!moreGamesBtn) {
 				moreGames->setVisible(false);
-				moreGames->setPosition({-1000.f, 1000.f});
+				moreGames->setPosition({
+					-moreGames->getScaledContentSize().width,
+					winSize.height + moreGames->getScaledContentSize().height
+				});
 			}
 		}
 
@@ -151,17 +160,20 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		}
 
 
-		rightMenu = typeinfo_cast<CCMenu*>(getChildByID("right-side-menu"));
+		auto rightMenu = typeinfo_cast<CCMenu*>(getChildByID("right-side-menu"));
 		if (rightMenu) {
 			rightX = rightMenu->getPositionX();
-			rightY = rightMenu->getPositionY() - 20.f;
+			rightY = rightMenu->getPositionY() - mmpScaleY(winSize, 20.f);
 		} else {
 			rightX = 0.f;
 			rightY = 0.f;
 		}
+		m_fields->startPos = startPos;
+		m_fields->rightX = rightX;
+		m_fields->rightY = rightY;
 
 		if (enable) {
-			bottomMenu = typeinfo_cast<CCMenu*>(getChildByID("bottom-menu"));
+			auto bottomMenu = typeinfo_cast<CCMenu*>(getChildByID("bottom-menu"));
 
 			if (!reDashSupport) {
 				auto hideMenu = HideMenu::create(winSize, reDashSupport);
@@ -183,15 +195,15 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateTitle::animate(this, winSize, speed, slideType, false);
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 
-			// Restore the original sequence: animate the bottom row, then transfer
-			// its complete set of buttons into Geometry Dash's existing PageMenu.
-			AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, false);
 			AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, false);
 
 			auto sideAnimation = AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, false);
 			sideLayoutActive = sideAnimation != nullptr;
+			m_fields->sideLayoutActive = sideLayoutActive;
+			if (!sideLayoutActive) {
+				AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, false);
+			}
 			auto leftSideMenu = getChildByID("side-menu");
-			if (sideLayoutActive) AnimateSide::doMisc(this, reDashSupport);
 
 			log::info(
 				"MMP PageMenu layout: active={}, ReDash={}, bottom-menu-children={}, side-menu-children={}",
@@ -217,7 +229,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 				if (modInfoBtn) {
 					modInfoBtn->setID("main-menu-plus-info-button"_spr);
-					if (btnRepos && !reDashSupport && bottomMenu) {
+					if ((btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu) {
 						bottomMenu->addChild(modInfoBtn);
 					} else if (leftSideMenu) {
 						leftSideMenu->addChild(modInfoBtn);
@@ -242,7 +254,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 			if (modSettingsBtn) {
 				modSettingsBtn->setID("main-menu-plus-settings-button"_spr);
-				if (btnRepos && !reDashSupport && bottomMenu) {
+				if ((btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu) {
 					bottomMenu->addChild(modSettingsBtn);
 				} else if (leftSideMenu) {
 					leftSideMenu->addChild(modSettingsBtn);
@@ -261,8 +273,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 					}
 				}
 			}
-			if (leftSideMenu && !sideLayoutActive) leftSideMenu->updateLayout();
-			if (bottomMenu) bottomMenu->updateLayout();
+			if (leftSideMenu && reDashSupport) leftSideMenu->updateLayout();
+			if (bottomMenu && !sideLayoutActive) bottomMenu->updateLayout();
 			}
 
 			geode::log::info("OMM: {}", reDashSupport);
@@ -286,7 +298,19 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		
 
 	void hideBtnClicked(CCObject* sender) {
-		menusAreHidden = static_cast<CCMenuItemToggler*>(sender)->isToggled();
+		const auto winSize = m_fields->winSize;
+		const auto speed = m_fields->speed;
+		const auto& slideType = m_fields->slideType;
+		const auto reDashSupport = m_fields->reDashSupport;
+		const auto btnRepos = m_fields->btnRepos;
+		const auto profBtnRepos = m_fields->profBtnRepos;
+		const auto linksMenu = m_fields->linksMenu;
+		const auto sideLayoutActive = m_fields->sideLayoutActive;
+		const auto moreGamesBtn = m_fields->moreGamesBtn;
+		const auto rightX = m_fields->rightX;
+		const auto rightY = m_fields->rightY;
+		const auto startPos = m_fields->startPos;
+		const bool menusAreHidden = static_cast<CCMenuItemToggler*>(sender)->isToggled();
 		if (menusAreHidden) {
 			AnimateTitle::hide(this, winSize, speed, slideType);
 			AnimateGames::hide(this, winSize, speed, slideType, reDashSupport, moreGamesBtn);
@@ -294,7 +318,13 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			if (sideLayoutActive) {
 				AnimateSide::hide(this, winSize, speed, slideType, btnRepos, reDashSupport);
 			} else {
-				AnimateBottom::hide(this, bottomMenu, winSize, speed, slideType);
+				AnimateBottom::hide(
+					this,
+					getChildByID("bottom-menu"),
+					winSize,
+					speed,
+					slideType
+				);
 			}
 			AnimateProfile::hide(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos);
 			AnimateLinks::hide(this, winSize, speed, slideType, linksMenu, btnRepos);
@@ -307,9 +337,16 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			AnimateCenter::animate(this, winSize, speed, slideType, reDashSupport);
 			if (sideLayoutActive) {
 				AnimateSide::animate(this, winSize, speed, slideType, btnRepos, reDashSupport, true);
-				AnimateSide::doMisc(this, reDashSupport);
 			} else {
-				AnimateBottom::animate(this, bottomMenu, winSize, speed, slideType, reDashSupport, true);
+				AnimateBottom::animate(
+					this,
+					getChildByID("bottom-menu"),
+					winSize,
+					speed,
+					slideType,
+					reDashSupport,
+					true
+				);
 			}
 			AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, true);
 			AnimateLinks::animate(this, winSize, speed, slideType, linksMenu, reDashSupport, btnRepos, true);

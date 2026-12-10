@@ -21,41 +21,44 @@ protected:
             profSpeedDiff = 1.5f;
         }
 
-        auto profileY = 45.0f;
+        auto profileY = mmpScaleY(winSize, 45.f);
         float startX = 0.0f;
-        float targetX = 90.0f;
-        float targetUNX = 45.0f;
-        float yDeviation = 40.0f;
+        float userNameStartX = 0.f;
+        float targetX = mmpScaleX(winSize, 90.f);
+        float targetUNX = mmpScaleX(winSize, 45.f);
+        float yDeviation = mmpScaleY(winSize, 40.f);
 
         if (btnRepos) {
-            profileY = 286.0f;
-            startX = 999.0f;
-            targetX = 564.0f;
-            targetUNX = 519.0f;
-            yDeviation = 40.0f;
+            profileY = winSize.height - mmpScaleY(winSize, 74.f);
+            startX = winSize.width + profile->getScaledContentSize().width;
+            userNameStartX = winSize.width + userName->getScaledContentSize().width;
+            targetX = winSize.width - mmpScaleX(winSize, 76.f);
+            targetUNX = winSize.width - mmpScaleX(winSize, 121.f);
+            yDeviation = mmpScaleY(winSize, 40.f);
         } 
         if (!btnRepos) {
             if (linksMenu) {
-                profileY = 95.0f;
-                yDeviation = 35.0f;
+                profileY = mmpScaleY(winSize, 95.f);
+                yDeviation = mmpScaleY(winSize, 35.f);
             }
         }
 
         if (!bMenuBtnRepos) {
-            targetX = targetX + 28.0f;
-            targetUNX = targetUNX + 28.0f;
+            targetX = targetX + mmpScaleX(winSize, 28.f);
+            targetUNX = targetUNX + mmpScaleX(winSize, 28.f);
         }
 
         if (reDashSupport) {
             startX = 0.0f;
-            profileY = 30.0f;
-            targetX = 95.0f;
-            targetUNX = 55.0f;
-            yDeviation = 25.0f;
+            userNameStartX = 0.f;
+            profileY = mmpScaleY(winSize, 30.f);
+            targetX = mmpScaleX(winSize, 95.f);
+            targetUNX = mmpScaleX(winSize, 55.f);
+            yDeviation = mmpScaleY(winSize, 25.f);
         }
 
         profile->setPositionX(startX);
-        userName->setPositionX(startX);
+        userName->setPositionX(userNameStartX);
 
         auto move = CCMoveTo::create(speed + profSpeedDiff, CCPoint{targetX, profileY});
 
@@ -93,28 +96,31 @@ protected:
         auto userName = parent->getChildByID("player-username");
         if (!profile || !userName) return false;
 
-        auto profileY = 45.0f;
+        auto profileY = mmpScaleY(winSize, 45.f);
         float targetX = 0.0f;
+        float userNameTargetX = -mmpScaleX(winSize, 36.f);
 
         if (btnRepos) {
-            profileY = 286.0f;
-            targetX = 999.0f;
+            profileY = winSize.height - mmpScaleY(winSize, 74.f);
+            targetX = winSize.width + profile->getScaledContentSize().width;
+            userNameTargetX = winSize.width + userName->getScaledContentSize().width;
         }
         if (!btnRepos) {
             if (linksMenu) {
-                profileY = 95.0f;
+                profileY = mmpScaleY(winSize, 95.f);
             }
         }
 
         if (reDashSupport) {
-            profileY = 30.0f;
+            profileY = mmpScaleY(winSize, 30.f);
             targetX = 0.f;
+            userNameTargetX = -mmpScaleX(winSize, 36.f);
         }
 
 
         CCMoveTo* move = CCMoveTo::create(speed, CCPoint{targetX, profileY});
 
-        CCMoveTo* uNMove = CCMoveTo::create(speed, CCPoint{targetX- 36.f, profileY});
+        CCMoveTo* uNMove = CCMoveTo::create(speed, CCPoint{userNameTargetX, profileY});
 
         CCActionInterval* action = CCEaseBackIn::create(move);
            

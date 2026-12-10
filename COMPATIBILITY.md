@@ -10,16 +10,18 @@ The side-menu implementation has been returned to the original Main Menu Plus de
 
 - The existing Geometry Dash `bottom-menu` and `side-menu` nodes are reused.
 - Direct children of `bottom-menu` are moved into the existing `PageMenu` in `side-menu`.
-- The original `PageMenu` paging setup is restored through the `raydeeux.pages_api` dependency.
+- The side-menu node is checked as a `CCMenu` before MMP uses the Pages API extension; if it is not, MMP leaves the bottom row in place.
+- Paging is configured after MMP controls are added, with the menu size set before Pages API creates its navigation controls.
 - The `bottom-menu` node itself remains attached to MenuLayer with its original ID. Buttons contributed by other mods before MMP's last-priority `MenuLayer::init` hook are included in the transfer.
 - Existing children already in `side-menu` are preserved; MMP adds the bottom-menu buttons rather than clearing the shared menu.
 - ReDash and the legacy bottom-button reposition option retain their original fallback behavior instead of forcing two competing menu-overhaul layouts together.
 - MMP-owned buttons and labels use namespaced IDs.
 - MMP replaces only its own tagged animation actions instead of stopping all actions on shared game nodes.
+- Animation offsets scale from the original 640x360 layout; menus that slide off-screen use their content dimensions rather than fixed screen coordinates.
 - Optional menu nodes are checked before use.
 - The social-menu option hides only known vanilla social controls, leaving unknown third-party children alone.
 
-The required Pages API Continued v1.4.17 dependency declares support for Geometry Dash 2.2091 and Geode 6.0.0-beta.1. The fork still needs its own build and in-game regression tests.
+The required Pages API Continued v1.4.17 dependency declares support for Geometry Dash 2.2091 and Geode 6.0.0-beta.1. The Windows x64 build and package are verified against Geode 6.1.0; in-game regression tests remain pending.
 
 ## Compatibility test targets
 
@@ -35,8 +37,8 @@ These are regression targets, not a claim that every combination has passed:
 | Jukebox | Check any main-menu controls | Pending runtime test |
 | BetterInfo | Check additional UI | Pending runtime test |
 | More Icons | Check customization UI | Pending runtime test |
-| Node IDs | Required for stable menu-node lookup | Build/runtime verification pending |
-| Pages API | Required for the restored PageMenu implementation | Build/runtime verification pending |
+| Node IDs | Required for stable menu-node lookup | Build verified; runtime test pending |
+| Pages API | Required for the restored PageMenu implementation | Build verified; runtime test pending |
 
 ## Manual regression checklist
 

@@ -16,8 +16,8 @@ protected:
         float speedDiff = isFromHide ? 0.f : 0.5f;
         
         if (!bottomMenu) return false;
-        float startY = -200.0f;
-        float targetY = 45.0f;
+        float startY = -bottomMenu->getScaledContentSize().height - mmpScaleY(winSize, 20.f);
+        float targetY = mmpScaleY(winSize, 45.f);
         if (reDashSupport) {
             targetY = 163.0f;
         }
@@ -49,7 +49,7 @@ protected:
         if (!CCNode::init()) return false;
         
         if (!bottomMenu) return false;
-        float targetY = -200.f;
+        float targetY = -bottomMenu->getScaledContentSize().height - mmpScaleY(winSize, 20.f);
         auto xPos = bottomMenu->getPositionX();
 
         auto move = CCMoveTo::create(speed, CCPoint{xPos, targetY});

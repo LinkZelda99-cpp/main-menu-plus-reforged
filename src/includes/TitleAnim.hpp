@@ -17,9 +17,12 @@ protected:
         auto Logo = parent->getChildByID("main-title");
         if (Logo == nullptr) return false;
 
-        Logo->setPosition({ winSize.width / 2, winSize.height + 100});
+        Logo->setPosition({winSize.width / 2, winSize.height + mmpScaleY(winSize, 100.f)});
 
-        auto move = CCMoveTo::create(speed + speedDiff, CCPoint{winSize.width / 2, winSize.height - 70.0f});
+        auto move = CCMoveTo::create(
+            speed + speedDiff,
+            CCPoint{winSize.width / 2, winSize.height - mmpScaleY(winSize, 70.f)}
+        );
 
         CCActionInterval* action = CCEaseBackOut::create(move);
 
@@ -34,7 +37,10 @@ protected:
         auto Logo = parent->getChildByID("main-title");
         if (Logo == nullptr) return false;
 
-        auto move = CCMoveTo::create(speed, CCPoint{ winSize.width / 2, winSize.height + 100});
+        auto move = CCMoveTo::create(
+            speed,
+            CCPoint{winSize.width / 2, winSize.height + mmpScaleY(winSize, 100.f)}
+        );
 
         CCActionInterval* action = CCEaseBackIn::create(move);
 

@@ -18,12 +18,12 @@ protected:
         auto links = parent->getChildByID("social-media-menu");
         if (!links) return false;
 
-        float startY = -200.0f;
-        float targetY = 12.0f;
+        float startY = -links->getScaledContentSize().height - mmpScaleY(winSize, 20.f);
+        float targetY = mmpScaleY(winSize, 12.f);
         if (reDashSupport) {
-            targetY = 120.0f;
+            targetY = mmpScaleY(winSize, 120.f);
         }
-        auto xPos = links->getPositionX() + 28.0f;
+        auto xPos = links->getPositionX() + mmpScaleX(winSize, 28.f);
         if (btnRepos) {
             xPos = links->getPositionX();
         }
@@ -55,7 +55,7 @@ protected:
         auto links = parent->getChildByID("social-media-menu");
         if (!links) return false;
 
-        float targetY = -200.f;
+        float targetY = -links->getScaledContentSize().height - mmpScaleY(winSize, 20.f);
         auto xPos = links->getPositionX();
 
         auto move = CCMoveTo::create(speed, CCPoint{xPos, targetY});

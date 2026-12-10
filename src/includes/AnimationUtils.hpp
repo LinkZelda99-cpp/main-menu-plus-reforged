@@ -7,6 +7,14 @@ using namespace geode::prelude;
 // It does not stop or overwrite actions created by other mods.
 inline constexpr int MMP_ANIMATION_ACTION_TAG = 0x4D4D50;
 
+inline float mmpScaleX(const CCSize& winSize, float referenceValue) {
+    return referenceValue * winSize.width / 640.f;
+}
+
+inline float mmpScaleY(const CCSize& winSize, float referenceValue) {
+    return referenceValue * winSize.height / 360.f;
+}
+
 inline void runMMPAnimation(CCNode* node, CCActionInterval* action) {
     if (!node || !action) return;
 

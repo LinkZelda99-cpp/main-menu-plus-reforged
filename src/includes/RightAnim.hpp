@@ -17,7 +17,7 @@ protected:
         auto rightSideMenu = parent->getChildByID("right-side-menu");
         if (!rightSideMenu) return false;
 
-        float startX = 1000.0f;
+        float startX = winSize.width + rightSideMenu->getScaledContentSize().width;
         auto yPos = y;
         float targetX = x;
 
@@ -47,8 +47,8 @@ protected:
         auto rightSideMenu = parent->getChildByID("right-side-menu");
         if (!rightSideMenu) return false;
 
-        auto yPos = rightSideMenu->getPositionY() - 20.0f;
-        float targetX = 1000.f;
+        auto yPos = rightSideMenu->getPositionY() - mmpScaleY(winSize, 20.f);
+        float targetX = winSize.width + rightSideMenu->getScaledContentSize().width;
 
         auto move = CCMoveTo::create(speed, CCPoint{targetX, yPos});
 

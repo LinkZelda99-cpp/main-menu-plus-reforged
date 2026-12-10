@@ -13,9 +13,9 @@ protected:
 
         auto mainMenu = parent->getChildByID("main-menu");
         if (!mainMenu) return false;
-        auto targetY = 160.0f;
+        auto targetY = mmpScaleY(winSize, 160.f);
 
-        mainMenu->setPositionY(-200.0f);
+        mainMenu->setPositionY(-mainMenu->getScaledContentSize().height - mmpScaleY(winSize, 20.f));
 
         auto move = CCMoveTo::create(speed, CCPoint{mainMenu->getPositionX(), targetY});
 
@@ -43,7 +43,7 @@ protected:
 
         auto mainMenu = parent->getChildByID("main-menu");
         if (!mainMenu) return false;
-        auto targetY = -200.0f;
+        auto targetY = -mainMenu->getScaledContentSize().height - mmpScaleY(winSize, 20.f);
 
         auto move = CCMoveTo::create(speed, CCPoint{mainMenu->getPositionX(), targetY});
 

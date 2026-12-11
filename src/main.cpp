@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/ui/GeodeUI.hpp>
+#include <Geode/ui/NodeEvent.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include "includes/TitleAnim.hpp"
 #include "includes/CenterAnim.hpp"
@@ -49,6 +50,34 @@ static void setExtraMenuVisibility(CCNode* parent, bool visible) {
     }
 }
 
+static void setVanillaSocialVisibility(CCNode* menu, bool visible) {
+    if (!menu) return;
+
+    constexpr const char* ids[] = {
+        "robtop-logo-button", "facebook-button", "twitter-button",
+        "youtube-button", "twitch-button", "discord-button"
+    };
+
+    for (auto id : ids) {
+        auto node = menu->getChildByID(id);
+        if (!node) continue;
+
+        if (!visible) {
+            if (!node->getUserObject("mmp-original-visibility")) {
+                node->setUserObject(
+                    "mmp-original-visibility",
+                    CCFloat::create(node->isVisible() ? 1.f : 0.f)
+                );
+            }
+            node->setVisible(false);
+        } else if (auto original = typeinfo_cast<CCFloat*>(
+            node->getUserObject("mmp-original-visibility")
+        )) {
+            node->setVisible(original->getValue() > 0.5f);
+        }
+    }
+}
+
 class $modify(AnimMenuLayer, MenuLayer) {
 	struct Fields {
 		CCSize winSize;
@@ -60,6 +89,8 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		bool infoBtn = false;
 		bool linksMenu = false;
 		bool sideLayoutActive = false;
+		bool layoutApplied = false;
+		bool rightPositionInitialized = false;
 		bool moreGamesBtn = false;
 		float rightX = 0.f;
 		float rightY = 0.f;
@@ -67,19 +98,41 @@ class $modify(AnimMenuLayer, MenuLayer) {
 	};
 
 	void applyDeferredLayout(float) {
+		if (m_fields->layoutApplied) return;
+
 		m_fields->winSize = CCDirector::sharedDirector()->getWinSize();
-		m_fields->speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
-		m_fields->slideType = Mod::get()->getSettingValue<std::string>("slide-type");
+		const bool customSlides = Mod::get()->getSettingValue<bool>("enable-change-slide");
+		m_fields->speed = customSlides ? Mod::get()->getSettingValue<int64_t>("slide-speed") : 2;
+		m_fields->slideType = customSlides
+			? Mod::get()->getSettingValue<std::string>("slide-type")
+			: "Back Out";
 		m_fields->btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
 		m_fields->moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
 		m_fields->profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
 		m_fields->infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
-		m_fields->linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
+		m_fields->linksMenu = !Mod::get()->getSettingValue<bool>("toggle-links");
 		m_fields->reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
 		if (m_fields->reDashSupport) m_fields->profBtnRepos = false;
 
 		const bool enable = Mod::get()->getSettingValue<bool>("enable-mod");
-		if (!enable) return;
+		setVanillaSocialVisibility(getChildByID("social-media-menu"), !enable || m_fields->linksMenu);
+		if (!enable) {
+			m_fields->layoutApplied = true;
+			return;
+		}
+
+		if (!getChildByID("bottom-menu") || !getChildByID("side-menu")) {
+			log::warn("MMP deferred layout waiting for the main-menu nodes");
+			return;
+		}
+
+		if (!m_fields->rightPositionInitialized) {
+			if (auto rightMenu = typeinfo_cast<CCMenu*>(getChildByID("right-side-menu"))) {
+				m_fields->rightX = rightMenu->getPositionX();
+				m_fields->rightY = rightMenu->getPositionY() + mmpScaleY(m_fields->winSize, 20.f);
+				m_fields->rightPositionInitialized = true;
+			}
+		}
 
 		const auto winSize = m_fields->winSize;
 		const auto speed = m_fields->speed;
@@ -118,6 +171,9 @@ class $modify(AnimMenuLayer, MenuLayer) {
 						menu_selector(AnimMenuLayer::hideBtnClicked)
 					);
 					if (hideBtn) {
+						hideBtn->setScale(0.8f);
+						hideBtn->setOpacity(210);
+						hideBtn->setCascadeOpacityEnabled(true);
 						hideMenu->addChild(hideBtn);
 						hideBtn->setPosition({22.f, 22.f});
 					}
@@ -150,7 +206,6 @@ class $modify(AnimMenuLayer, MenuLayer) {
 					mmpScaleX(winSize, 25.f),
 					winSize.height / 2.f
 				});
-				AnimateSide::configurePaging(sideMenu);
 				bottomMenu->setVisible(false);
 				sideLayoutActive = true;
 				log::info(
@@ -162,7 +217,10 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		}
 		m_fields->sideLayoutActive = sideLayoutActive;
 
-		if (!infoBtn && !getChildByID("main-menu-plus-info-button"_spr)) {
+		auto infoButtonParent = (btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu
+			? static_cast<CCNode*>(bottomMenu)
+			: sideNode;
+		if (!infoBtn && infoButtonParent && !infoButtonParent->getChildByID("main-menu-plus-info-button"_spr)) {
 			auto modInfoBtn = CCMenuItemSpriteExtra::create(
 				CCSprite::createWithSpriteFrameName("GJ_plainBtn_001.png"),
 				this,
@@ -170,11 +228,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			);
 			if (modInfoBtn) {
 				modInfoBtn->setID("main-menu-plus-info-button"_spr);
-				if ((btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu) {
-					bottomMenu->addChild(modInfoBtn);
-				} else if (sideNode) {
-					sideNode->addChild(modInfoBtn);
-				}
+				infoButtonParent->addChild(modInfoBtn);
 				auto modInfoBtnText = CCLabelBMFont::create("?", "bigFont.fnt");
 				if (modInfoBtnText) {
 					modInfoBtnText->setID("main-menu-plus-info-label"_spr);
@@ -184,7 +238,10 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 		}
 
-		if (!getChildByID("main-menu-plus-settings-button"_spr)) {
+		auto settingsButtonParent = (btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu
+			? static_cast<CCNode*>(bottomMenu)
+			: sideNode;
+		if (settingsButtonParent && !settingsButtonParent->getChildByID("main-menu-plus-settings-button"_spr)) {
 			auto modSettingsBtn = CCMenuItemSpriteExtra::create(
 				CCSprite::createWithSpriteFrameName("accountBtn_settings_001.png"),
 				this,
@@ -192,11 +249,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			);
 			if (modSettingsBtn) {
 				modSettingsBtn->setID("main-menu-plus-settings-button"_spr);
-				if ((btnRepos || !sideLayoutActive) && !reDashSupport && bottomMenu) {
-					bottomMenu->addChild(modSettingsBtn);
-				} else if (sideNode) {
-					sideNode->addChild(modSettingsBtn);
-				}
+				settingsButtonParent->addChild(modSettingsBtn);
 			}
 		}
 
@@ -213,13 +266,20 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		AnimateProfile::animate(this, winSize, speed, slideType, reDashSupport, linksMenu, profBtnRepos, btnRepos, true);
 		AnimateRight::animate(this, winSize, speed, slideType, true, m_fields->rightX, m_fields->rightY);
 		AnimateGames::animate(this, winSize, speed, slideType, reDashSupport, moreGamesBtn, true, m_fields->startPos);
+		if (auto newsMenu = getChildByID("news-menu")) newsMenu->setScale(0.8f);
 		setExtraMenuVisibility(this, true);
+		m_fields->layoutApplied = true;
 	}
 
 	void onEnter() override {
 		MenuLayer::onEnter();
+		this->resetLayoutForEntry();
 		this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.05f);
 		this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.25f);
+	}
+
+	void resetLayoutForEntry() {
+		m_fields->layoutApplied = false;
 	}
 
 	void onEnterTransitionDidFinish() override {
@@ -245,13 +305,16 @@ class $modify(AnimMenuLayer, MenuLayer) {
 
 		// Resolve runtime state only after the game has initialized the menu.
 		m_fields->winSize = CCDirector::sharedDirector()->getWinSize();
-		m_fields->speed = Mod::get()->getSettingValue<int64_t>("slide-speed");
-		m_fields->slideType = Mod::get()->getSettingValue<std::string>("slide-type");
+		const bool customSlides = Mod::get()->getSettingValue<bool>("enable-change-slide");
+		m_fields->speed = customSlides ? Mod::get()->getSettingValue<int64_t>("slide-speed") : 2;
+		m_fields->slideType = customSlides
+			? Mod::get()->getSettingValue<std::string>("slide-type")
+			: "Back Out";
 		m_fields->btnRepos = Mod::get()->getSettingValue<bool>("btn-repos");
 		m_fields->moreGamesBtn = Mod::get()->getSettingValue<bool>("toggle-moreGames");
 		m_fields->profBtnRepos = Mod::get()->getSettingValue<bool>("profbtnrepos");
 		m_fields->infoBtn = Mod::get()->getSettingValue<bool>("disable-info");
-		m_fields->linksMenu = Mod::get()->getSettingValue<bool>("toggle-links");
+		m_fields->linksMenu = !Mod::get()->getSettingValue<bool>("toggle-links");
 
 		m_fields->reDashSupport = Loader::get()->isModLoaded("ninxout.redash");
 		
@@ -298,7 +361,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 		auto links = getChildByID("social-media-menu");
 
 		auto moreGames = getChildByID("more-games-menu");
-		if (moreGames) {
+		if (moreGames && enable) {
 			startPos = moreGames->getPositionX();
 			if (!moreGamesBtn) {
 				moreGames->setVisible(false);
@@ -309,22 +372,14 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 		}
 
-		if (!linksMenu && links) {
-			// Hide only vanilla social buttons. Leave third-party children visible.
-			constexpr const char* socialButtonIDs[] = {
-				"robtop-logo-button", "facebook-button", "twitter-button",
-				"youtube-button", "twitch-button", "discord-button"
-			};
-			for (auto id : socialButtonIDs) {
-				if (auto button = links->getChildByID(id)) button->setVisible(false);
-			}
-		}
+		setVanillaSocialVisibility(links, !enable || linksMenu);
 
 
 		auto rightMenu = typeinfo_cast<CCMenu*>(getChildByID("right-side-menu"));
 		if (rightMenu) {
 			rightX = rightMenu->getPositionX();
-			rightY = rightMenu->getPositionY() - mmpScaleY(winSize, 20.f);
+			rightY = rightMenu->getPositionY() + mmpScaleY(winSize, 20.f);
+			m_fields->rightPositionInitialized = true;
 		} else {
 			rightX = 0.f;
 			rightY = 0.f;
@@ -347,6 +402,9 @@ class $modify(AnimMenuLayer, MenuLayer) {
 						menu_selector(AnimMenuLayer::hideBtnClicked)
 					);
 					if (hideBtn) {
+						hideBtn->setScale(0.8f);
+						hideBtn->setOpacity(210);
+						hideBtn->setCascadeOpacityEnabled(true);
 						hideMenu->addChild(hideBtn);
 						hideBtn->setPosition({22.f, 22.f});
 					}
@@ -439,8 +497,7 @@ class $modify(AnimMenuLayer, MenuLayer) {
 			}
 
 			geode::log::info("OMM: {}", reDashSupport);
-			this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.05f);
-			this->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.25f);
+			m_fields->layoutApplied = true;
 		return true;
 
 	}
@@ -549,4 +606,19 @@ $on_game(Loaded) {
 		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 1.00f);
 		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 2.00f);
 	});
+}
+
+$execute {
+	NodeEvent().listen([](CCNode* node, NodeEventType event) {
+		if (event != NodeEventType::OnEnter) return;
+
+		auto menuLayer = typeinfo_cast<MenuLayer*>(node);
+		if (!menuLayer) return;
+
+		auto menu = static_cast<AnimMenuLayer*>(menuLayer);
+		menu->resetLayoutForEntry();
+		log::info("MMP detected MenuLayer entering a scene");
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.05f);
+		menu->scheduleOnce(schedule_selector(AnimMenuLayer::applyDeferredLayout), 0.25f);
+	}).leak();
 }

@@ -24,9 +24,7 @@ protected:
             CCPoint{winSize.width / 2, winSize.height - mmpScaleY(winSize, 70.f)}
         );
 
-        CCActionInterval* action = CCEaseBackOut::create(move);
-
-        runMMPAnimation(Logo, action);
+        runMMPAnimation(Logo, mmpEaseOut(move, slideType));
 
         return true;
     }
@@ -42,9 +40,7 @@ protected:
             CCPoint{winSize.width / 2, winSize.height + mmpScaleY(winSize, 100.f)}
         );
 
-        CCActionInterval* action = CCEaseBackIn::create(move);
-
-        runMMPAnimation(Logo, action);
+        runMMPAnimation(Logo, mmpEaseIn(move, slideType));
 
         return true;
     }

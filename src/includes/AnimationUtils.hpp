@@ -15,6 +15,18 @@ inline float mmpScaleY(const CCSize& winSize, float referenceValue) {
     return referenceValue * winSize.height / 360.f;
 }
 
+inline CCActionInterval* mmpEaseOut(CCActionInterval* action, const std::string& slideType) {
+    if (slideType == "Exponential Out") return CCEaseExponentialOut::create(action);
+    if (slideType == "Bounce Out") return CCEaseBounceOut::create(action);
+    return CCEaseBackOut::create(action);
+}
+
+inline CCActionInterval* mmpEaseIn(CCActionInterval* action, const std::string& slideType) {
+    if (slideType == "Exponential Out") return CCEaseExponentialIn::create(action);
+    if (slideType == "Bounce Out") return CCEaseBounceIn::create(action);
+    return CCEaseBackIn::create(action);
+}
+
 inline void runMMPAnimation(CCNode* node, CCActionInterval* action) {
     if (!node || !action) return;
 

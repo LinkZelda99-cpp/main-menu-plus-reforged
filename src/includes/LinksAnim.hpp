@@ -1,8 +1,36 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include <Geode/utils/cocos.hpp>
 #include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
+
+static float centeredMenuX(CCNode* menu, float screenWidth) {
+    if (!menu) return screenWidth / 2.f;
+
+    bool hasBounds = false;
+    float left = 0.f;
+    float right = 0.f;
+    for (auto child : menu->getChildrenExt()) {
+        const auto size = child->getScaledContentSize();
+        const auto anchor = child->getAnchorPoint();
+        const float childLeft = child->getPositionX() - size.width * anchor.x;
+        const float childRight = child->getPositionX() + size.width * (1.f - anchor.x);
+        if (!hasBounds) {
+            left = childLeft;
+            right = childRight;
+            hasBounds = true;
+        } else {
+            if (childLeft < left) left = childLeft;
+            if (childRight > right) right = childRight;
+        }
+    }
+
+    if (!hasBounds) return screenWidth / 2.f;
+    const float localCenter = (left + right) / 2.f;
+    const float anchorOffset = menu->getContentSize().width * menu->getAnchorPoint().x;
+    return screenWidth / 2.f - (localCenter - anchorOffset) * menu->getScaleX();
+}
 
 class AnimateLinks : public CCNode {
 protected:
@@ -23,7 +51,7 @@ protected:
         if (reDashSupport) {
             targetY = mmpScaleY(winSize, 120.f);
         }
-        auto xPos = links->getPositionX() + mmpScaleX(winSize, 28.f);
+        auto xPos = centeredMenuX(links, winSize.width);
         if (btnRepos) {
             xPos = links->getPositionX();
         }
@@ -32,19 +60,7 @@ protected:
 
         auto move = CCMoveTo::create(speed + speedDiff, CCPoint{xPos, targetY});
 
-        CCActionInterval* action = nullptr;
-
-        if (slideType == "Exponential Out") {
-            action = CCEaseExponentialOut::create(move);
-        }
-        else if (slideType == "Bounce Out") {
-            action = CCEaseBounceOut::create(move);
-        }
-        else {
-            action = CCEaseBackOut::create(move);
-        }
-
-        runMMPAnimation(links, action);
+        runMMPAnimation(links, mmpEaseOut(move, slideType));
 
         return true;
     }
@@ -60,9 +76,7 @@ protected:
 
         auto move = CCMoveTo::create(speed, CCPoint{xPos, targetY});
 
-        CCActionInterval* action = CCEaseBackIn::create(move);
-
-        runMMPAnimation(links, action);
+        runMMPAnimation(links, mmpEaseIn(move, slideType));
 
         return true;
     }

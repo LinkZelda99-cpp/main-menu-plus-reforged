@@ -50,12 +50,7 @@ protected:
         sideMenu->setPosition({startX, targetY});
 
         auto move = CCMoveTo::create(speed + speedDiff, {targetX, targetY});
-        CCActionInterval* action = nullptr;
-        if (slideType == "Exponential Out") action = CCEaseExponentialOut::create(move);
-        else if (slideType == "Bounce Out") action = CCEaseBounceOut::create(move);
-        else action = CCEaseBackOut::create(move);
-
-        runMMPAnimation(sideMenu, action);
+        runMMPAnimation(sideMenu, mmpEaseOut(move, slideType));
         return true;
     }
 
@@ -72,15 +67,18 @@ protected:
             speed,
             {-sideMenu->getScaledContentSize().width, winSize.height / 2.f}
         );
-        runMMPAnimation(sideMenu, CCEaseBackIn::create(move));
+        runMMPAnimation(sideMenu, mmpEaseIn(move, slideType));
         return true;
     }
 
 public:
     static void configurePaging(PageMenu* sideMenu) {
         if (!sideMenu) return;
+        if (sideMenu->getUserObject("mmp-paging-configured")) return;
+
         const auto winSize = CCDirector::sharedDirector()->getWinSize();
         sideMenu->setPaged(4, VERTICAL, mmpScaleY(winSize, 250.f));
+        sideMenu->setUserObject("mmp-paging-configured", CCBool::create(true));
     }
 
     static AnimateSide* animate(CCNode* parent, const CCSize& winSize, int64_t speed, const std::string& slideType, bool btnRepos, bool reDashSupport, bool isFromHide) {

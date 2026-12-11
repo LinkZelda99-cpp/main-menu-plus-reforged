@@ -34,7 +34,7 @@
     "enable-mod": {
       "default": true,
       "name": "Enable Mod",
-      "description": "Enables/Disables the Mod without restarting",
+      "description": "Enables or disables MMP the next time the main menu opens.",
       "type": "bool"
     },
     "main-menu-plus-settings": {
@@ -42,8 +42,8 @@
       "name": "Main Settings"
     },
     "toggle-links": {
-      "name": "Toggle Social Media Menu",
-      "description": "Hides the vanilla social buttons while leaving buttons added by other mods visible.",
+      "name": "Hide Social Media Buttons",
+      "description": "When enabled, hides vanilla social buttons without hiding buttons added by other mods.",
       "default": false,
       "type": "bool"
     },

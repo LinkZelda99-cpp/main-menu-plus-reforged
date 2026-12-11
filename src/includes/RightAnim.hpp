@@ -25,19 +25,7 @@ protected:
 
         auto move = CCMoveTo::create(speed + speedDiff, CCPoint{targetX, yPos});
 
-        CCActionInterval* action = nullptr;
-
-        if (slideType == "Exponential Out"){
-        action = CCEaseExponentialOut::create(move);
-            }
-        else if (slideType == "Bounce Out") {
-            action = CCEaseBounceOut::create(move);
-        }
-        else {
-            action = CCEaseBackOut::create(move);
-        }
-
-        runMMPAnimation(rightSideMenu, action);
+        runMMPAnimation(rightSideMenu, mmpEaseOut(move, slideType));
 
         return true;
     }
@@ -52,9 +40,7 @@ protected:
 
         auto move = CCMoveTo::create(speed, CCPoint{targetX, yPos});
 
-        CCActionInterval* action = CCEaseBackIn::create(move);
-
-        runMMPAnimation(rightSideMenu, action);
+        runMMPAnimation(rightSideMenu, mmpEaseIn(move, slideType));
 
         return true;
     }

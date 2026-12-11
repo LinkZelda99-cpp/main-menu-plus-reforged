@@ -14,8 +14,8 @@ protected:
         this->setContentSize({44.f, 44.f});
         this->setID("hide-menu"_spr);
         this->setPosition({
-            winSize.width / 2,
-            winSize.height - mmpScaleY(winSize, 30.f)
+            winSize.width / 2.f,
+            winSize.height - mmpScaleY(winSize, 55.f)
         });
 
         return true;

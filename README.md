@@ -15,6 +15,8 @@ Main Menu Plus Reforged is a community-maintained fork of [Main Menu Plus by Blu
 
 It keeps the original menu-animation idea and focuses on making the implementation safer around missing game nodes and other mods that extend the main menu.
 
+> **Known issue:** Most settings have not been verified and may break the game or its main menu. Use them with caution until they are tested and fixed.
+
 ## Compatibility approach
 
 - Targets Geode v6.1.0 and Geometry Dash 2.2091.

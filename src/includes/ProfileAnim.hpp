@@ -1,8 +1,34 @@
 #pragma once
 #include <Geode/Geode.hpp>
+#include <Geode/utils/cocos.hpp>
 #include "AnimationUtils.hpp"
 
 using namespace geode::prelude;
+
+static float profileIconCenterX(CCNode* profile, float targetX) {
+    float iconCenterX = profile->getContentSize().width * profile->getAnchorPoint().x;
+    float largestChildArea = 0.f;
+
+    if (auto children = profile->getChildren()) {
+        for (auto child : CCArrayExt<CCNode*>(children)) {
+            if (!child->isVisible()) continue;
+
+            const auto size = child->getContentSize();
+            const float scaleX = child->getScaleX();
+            const float scaleY = child->getScaleY();
+            const float area = size.width * scaleX * size.height * scaleY;
+            if (area <= largestChildArea) continue;
+
+            iconCenterX = child->getPositionX() +
+                size.width * scaleX * (0.5f - child->getAnchorPoint().x);
+            largestChildArea = area;
+        }
+    }
+
+    return targetX +
+        (iconCenterX - profile->getContentSize().width * profile->getAnchorPoint().x) *
+        profile->getScaleX();
+}
 
 class AnimateProfile : public CCNode {
 protected:
@@ -57,6 +83,16 @@ protected:
             yDeviation = mmpScaleY(winSize, 25.f);
         }
 
+        if (!btnRepos && !reDashSupport) {
+            targetX += mmpScaleX(winSize, 25.f);
+        }
+
+        const float profileCenterX = profileIconCenterX(profile, targetX);
+        const float usernameCenterOffset =
+            userName->getContentSize().width * userName->getScaleX() *
+            (0.5f - userName->getAnchorPoint().x);
+        targetUNX = profileCenterX - usernameCenterOffset;
+
         profile->setPositionX(startX);
         userName->setPositionX(userNameStartX);
 
@@ -72,16 +108,8 @@ protected:
         CCActionInterval* action = nullptr;
         CCActionInterval* uNAction = nullptr;
 
-        if (slideType == "Exponential Out") {
-            action = CCEaseExponentialOut::create(move);
-            uNAction = CCEaseExponentialOut::create(uNMove);
-        } else if (slideType == "Bounce Out") {
-            action = CCEaseBounceOut::create(move);
-            uNAction = CCEaseBounceOut::create(uNMove);
-        } else {
-            action = CCEaseBackOut::create(move);
-            uNAction = CCEaseBackOut::create(uNMove);
-        }
+        action = mmpEaseOut(move, slideType);
+        uNAction = mmpEaseOut(uNMove, slideType);
 
         runMMPAnimation(profile, action);
         runMMPAnimation(userName, uNAction);
@@ -122,9 +150,9 @@ protected:
 
         CCMoveTo* uNMove = CCMoveTo::create(speed, CCPoint{userNameTargetX, profileY});
 
-        CCActionInterval* action = CCEaseBackIn::create(move);
-           
-        CCActionInterval* uNAction = CCEaseBackIn::create(uNMove);
+        CCActionInterval* action = mmpEaseIn(move, slideType);
+
+        CCActionInterval* uNAction = mmpEaseIn(uNMove, slideType);
 
         runMMPAnimation(profile, action);
         runMMPAnimation(userName, uNAction);

@@ -12,8 +12,9 @@ The side-menu implementation has been returned to the original Main Menu Plus de
 - Direct children of `bottom-menu` are moved into the existing `PageMenu` in `side-menu`.
 - The side-menu node is checked as a `CCMenu` before MMP uses the Pages API extension; if it is not, MMP leaves the bottom row in place.
 - Paging is configured after MMP controls are added, with the menu size set before Pages API creates its navigation controls.
-- The `bottom-menu` node itself remains attached to MenuLayer with its original ID. Buttons contributed by other mods before MMP's last-priority `MenuLayer::init` hook are included in the transfer.
+- The `bottom-menu` node itself remains attached to MenuLayer with its original ID. Buttons contributed by other mods before MMP's deferred layout pass are included in the transfer.
 - Existing children already in `side-menu` are preserved; MMP adds the bottom-menu buttons rather than clearing the shared menu.
+- Layout is retried when `MenuLayer` enters a scene, with one application per entry to avoid repeatedly transferring buttons or duplicating controls.
 - ReDash and the legacy bottom-button reposition option retain their original fallback behavior instead of forcing two competing menu-overhaul layouts together.
 - MMP-owned buttons and labels use namespaced IDs.
 - MMP replaces only its own tagged animation actions instead of stopping all actions on shared game nodes.
@@ -48,7 +49,7 @@ These are regression targets, not a claim that every combination has passed:
 4. Confirm the bottom-menu node remains present for other mods.
 5. Test a mod that adds a button to `bottom-menu` before MMP's MenuLayer hook completes.
 6. Test both ReDash and the bottom-button reposition fallback separately.
-7. Test hide/show, the News menu, More Games, profile, social buttons, and returning to the main menu.
+7. Test hide/show, the News menu, More Games, profile, social buttons, and returning to the main menu repeatedly.
 8. Test the priority compatibility targets individually before testing combinations.
 
 Do not mark a combination as supported until it has been built and tested on the relevant platform and game version.

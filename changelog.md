@@ -1,3 +1,14 @@
+# 1.11.1
+- Fixed main-menu initialization and layout timing so menu changes are applied after the game and other mods finish loading their menu nodes.
+- Fixed settings and animation behavior, including handling of optional menu elements and the mod's enabled state.
+- Updated compatibility notes for the restored PageMenu layout and its tested Pages API dependency.
+
+# 1.11.0
+- Restored the original PageMenu-based side-menu layout for Geometry Dash 2.2091 and restored the Pages API Continued dependency.
+- Restored the original menu animation flow and legacy features, including the More Games animation.
+- Made the vertical side-menu layout the consistent default and removed the obsolete horizontal-layout setting.
+- Restored controller-hint placement and removed obsolete ScrollLayer keybind listeners.
+
 # 1.10.1
 - Gave the Reforged community port its own Geode ID and marked the original mod ID as incompatible to prevent both implementations loading together. Existing settings are not automatically migrated.
 - Fixed side-panel and arrow positioning by converting MenuLayer-local positions through world space into side-menu coordinates.

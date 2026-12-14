@@ -37,7 +37,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for compatibility notes and the regress
 
 ## Build
 
-The GitHub Actions workflow builds for Windows, macOS, iOS, Android 32-bit, and Android 64-bit.
+The main GitHub Actions workflow builds Windows and Android 32-bit/64-bit packages. macOS and iOS builds are available separately through the manually dispatched **Build Apple Geode Mod** workflow, so Apple runner availability does not block the main build.
 
 ## Bug reports and feedback
 

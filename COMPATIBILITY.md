@@ -22,7 +22,18 @@ The side-menu implementation has been returned to the original Main Menu Plus de
 - Optional menu nodes are checked before use.
 - The social-menu option hides only known vanilla social controls, leaving unknown third-party children alone.
 
-The required Pages API Continued v1.4.17 dependency declares support for Geometry Dash 2.2091 and Geode 6.0.0-beta.1. The Windows x64 build and package are verified against Geode 6.1.0; in-game regression tests remain pending.
+## Current beta verification
+
+The maintainer has confirmed the following in-game on Windows with Geometry Dash 2.2091 and Geode 6.1.0:
+
+- Vertical side-menu layout appears correctly.
+- Main menu button positioning is aligned.
+- The layout persists when leaving and returning to the main menu.
+- Hide/show functionality works; the hide-menu button still needs a minor downward position adjustment.
+
+These checks establish the core Windows menu behavior, not full compatibility with every mod or setting.
+
+The required Pages API Continued v1.4.17 dependency declares support for Geometry Dash 2.2091 and Geode 6.0.0-beta.1. The Windows x64 build and package were previously reported as verified. Other platforms have not yet been runtime-verified.
 
 ## Compatibility test targets
 

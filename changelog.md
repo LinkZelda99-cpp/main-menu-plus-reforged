@@ -1,3 +1,11 @@
+# 1.12.0-beta.1
+
+- Public beta milestone for the restored main-menu layout.
+- Verified in-game on Windows: vertical side-menu layout, aligned positioning, and persistence when leaving and returning to the main menu.
+- Hide/show behavior works; a minor vertical-position adjustment to the hide-menu button remains.
+- Configuration settings and third-party mod compatibility are still undergoing testing.
+- Other platforms have not yet been runtime-verified.
+
 # 1.11.1
 - Fixed main-menu initialization and layout timing so menu changes are applied after the game and other mods finish loading their menu nodes.
 - Fixed settings and animation behavior, including handling of optional menu elements and the mod's enabled state.

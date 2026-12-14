@@ -1,3 +1,13 @@
+# 1.12.0-beta.1 (planned)
+
+- Public beta milestone for the restored main-menu layout.
+- Verified in-game on Windows: vertical side-menu layout, aligned positioning, and persistence when leaving and returning to the main menu.
+- Hide/show behavior works; a minor vertical-position adjustment to the hide-menu button remains.
+- Configuration settings and third-party mod compatibility are still undergoing testing.
+- Other platforms have not yet been runtime-verified.
+
+> This is a planned changelog entry. The beta is not published until a matching package is built and attached to a GitHub Release.
+
 # 1.10.1
 - Gave the Reforged community port its own Geode ID and marked the original mod ID as incompatible to prevent both implementations loading together. Existing settings are not automatically migrated.
 - Fixed side-panel and arrow positioning by converting MenuLayer-local positions through world space into side-menu coordinates.

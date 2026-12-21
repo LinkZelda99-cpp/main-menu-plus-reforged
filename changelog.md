@@ -1,3 +1,7 @@
+# 1.12.0-beta.2
+
+- Resized the mod logo to meet the Geode Index image dimension limit.
+
 # 1.12.0-beta.1
 
 - Public beta milestone for the restored main-menu layout.

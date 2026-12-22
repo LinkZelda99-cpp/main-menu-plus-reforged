@@ -1,3 +1,7 @@
+# 1.12.0-beta.3
+
+- Fixed the original Main Menu Plus incompatibility version requirement so it parses as valid SemVer.
+
 # 1.12.0-beta.2
 
 - Resized the mod logo to meet the Geode Index image dimension limit.
